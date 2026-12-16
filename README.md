@@ -2,8 +2,6 @@
 
 One round thermostat for **all** the climate devices in your home. The card shows the current temperature of whichever device is on (by the priority you choose), an arc gauge with the setpoint, and Material-Design-3 pill buttons that you can customize **per device and per HVAC mode**.
 
-🇮🇹 [Leggi in italiano](README.it.md)
-
 ![Climate Arc Card](https://raw.githubusercontent.com/Alessi-io/climate-arc-card/main/images/preview.png)
 
 ![Dry mode with two sensor pills](https://raw.githubusercontent.com/Alessi-io/climate-arc-card/main/images/dry-mode.png)
