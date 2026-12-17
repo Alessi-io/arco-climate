@@ -4,8 +4,6 @@
 The card display your entities one at the time based on a priority order set by you.
 All settings are configurable inside the visual editor, and you can change every colors, sizes and corners.
 
- buttons you can customize 
-
 🇮🇹 [Leggi in italiano](README.it.md)
 
 ![Climate Arc Card](https://raw.githubusercontent.com/Alessi-io/climate-arc-card/main/images/preview.png)
