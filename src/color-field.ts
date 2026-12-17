@@ -10,7 +10,7 @@ import { LitElement, css, html } from 'lit';
 
 import { parseColor, toHex } from './appearance';
 
-export class ClimateArcColorField extends LitElement {
+export class ArcoClimateColorField extends LitElement {
   static properties = {
     label: { type: String },
     /** Effective color (`#rrggbb[aa]`, or any CSS color written by hand in YAML). */
@@ -222,12 +222,12 @@ export class ClimateArcColorField extends LitElement {
   `;
 }
 
-if (!customElements.get('climate-arc-color-field')) {
-  customElements.define('climate-arc-color-field', ClimateArcColorField);
+if (!customElements.get('arco-climate-color-field')) {
+  customElements.define('arco-climate-color-field', ArcoClimateColorField);
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'climate-arc-color-field': ClimateArcColorField;
+    'arco-climate-color-field': ArcoClimateColorField;
   }
 }

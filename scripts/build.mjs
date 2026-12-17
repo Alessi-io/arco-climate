@@ -17,8 +17,8 @@ const common = {
 
 const card = {
   ...common,
-  entryPoints: ['src/climate-arc-card.ts'],
-  outfile: 'dist/climate-arc-card.js',
+  entryPoints: ['src/arco-climate.ts'],
+  outfile: 'dist/arco-climate.js',
   minify: !args.has('--dev'),
   sourcemap: args.has('--dev') ? 'inline' : false,
 };

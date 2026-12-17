@@ -11,9 +11,9 @@ import '@fontsource/roboto/latin-500.css';
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import * as mdi from '@mdi/js';
 
-import '../src/climate-arc-card';
-import type { ClimateArcCard } from '../src/climate-arc-card';
-import type { ClimateArcCardEditor } from '../src/editor';
+import '../src/arco-climate';
+import type { ArcoClimate } from '../src/arco-climate';
+import type { ArcoClimateEditor } from '../src/editor';
 import type { CardConfig, HassEntity, HomeAssistant } from '../src/types';
 
 /* ------------------------------------------------------------------ */
@@ -111,16 +111,16 @@ const mk = (entity_id: string, state: string, attributes: Record<string, unknown
 let states: Record<string, HassEntity> = {
   'climate.salotto': mk('climate.salotto', 'cool', { friendly_name: 'Salotto', current_temperature: 24.6, temperature: 22, hvac_modes: modesAll, hvac_action: 'cooling', min_temp: 16, max_temp: 30, target_temp_step: 0.5 }),
   'climate.camera': mk('climate.camera', 'off', { friendly_name: 'Camera', current_temperature: 21.3, temperature: 20, hvac_modes: ['off', 'heat', 'heat_cool'], hvac_action: 'off', target_temp_low: 19, target_temp_high: 24, min_temp: 16, max_temp: 30 }),
-  'climate.bagno': mk('climate.bagno', 'off', { friendly_name: 'Bagno', current_temperature: 22.0, temperature: 23, hvac_modes: ['off', 'heat'], min_temp: 16, max_temp: 30 }),
-  'sensor.temp_casa': mk('sensor.temp_casa', '21.4', { unit_of_measurement: '°C', friendly_name: 'Temperatura casa', device_class: 'temperature' }),
+  'climate.bagno': mk('climate.bagno', 'off', { friendly_name: 'Bagno', current_temperature: 19.3, temperature: 23, hvac_modes: ['off', 'heat'], min_temp: 16, max_temp: 30 }),
+  'sensor.temp_casa': mk('sensor.temp_casa', '20.4', { unit_of_measurement: '°C', friendly_name: 'Temperatura casa', device_class: 'temperature' }),
   'sensor.umidita': mk('sensor.umidita', '69', { unit_of_measurement: '%', friendly_name: 'Umidità' }),
   'sensor.vetro': mk('sensor.vetro', '30', { friendly_name: 'Vetro' }),
   'light.lampada': mk('light.lampada', 'off', { friendly_name: 'Lampada' }),
   // gallery (README screenshots)
-  'climate.g_heat': mk('climate.g_heat', 'heat', { friendly_name: 'Heat', current_temperature: 17.1, temperature: 27.3, hvac_modes: ['off', 'heat'], hvac_action: 'heating', min_temp: 14, max_temp: 30 }),
-  'climate.g_cool': mk('climate.g_cool', 'cool', { friendly_name: 'Cool', current_temperature: 26.2, temperature: 22, hvac_modes: ['off', 'cool'], hvac_action: 'cooling', min_temp: 14, max_temp: 30 }),
-  'climate.g_dry': mk('climate.g_dry', 'dry', { friendly_name: 'Dry', current_temperature: 17.2, hvac_modes: ['off', 'dry'], min_temp: 14, max_temp: 30 }),
-  'climate.g_off': mk('climate.g_off', 'off', { friendly_name: 'Off', current_temperature: 20.4, hvac_modes: ['off', 'heat'], min_temp: 14, max_temp: 30 }),
+  'climate.g_heat': mk('climate.g_heat', 'heat', { friendly_name: 'Heat', current_temperature: 19.7, temperature: 21, hvac_modes: ['off', 'heat'], hvac_action: 'heating', min_temp: 15, max_temp: 24 }),
+  'climate.g_cool': mk('climate.g_cool', 'cool', { friendly_name: 'Cool', current_temperature: 25.3, temperature: 22, hvac_modes: ['off', 'cool'], hvac_action: 'cooling', min_temp: 19, max_temp: 28 }),
+  'climate.g_dry': mk('climate.g_dry', 'dry', { friendly_name: 'Dry', current_temperature: 22, hvac_modes: ['off', 'dry'], min_temp: 15, max_temp: 24 }),
+  'climate.g_off': mk('climate.g_off', 'off', { friendly_name: 'Off', current_temperature: 20.9, hvac_modes: ['off', 'heat'], min_temp: 15, max_temp: 24 }),
 };
 
 const calls: Array<{ domain: string; service: string; data: any }> = [];
@@ -161,9 +161,9 @@ function setState(id: string, state?: string, attrs?: Record<string, unknown>) {
 const iconBtn = (icon: string, entity: string, extra: Record<string, unknown> = {}) => ({ type: 'custom' as const, icon, entity, ...extra });
 
 const baseConfig: CardConfig = {
-  type: 'custom:climate-arc-card',
-  min: 14,
-  max: 30,
+  type: 'custom:arco-climate',
+  min: 15,
+  max: 24,
   entities: [
     {
       entity: 'climate.salotto',
@@ -177,8 +177,8 @@ const baseConfig: CardConfig = {
 };
 
 const params = location.hash.slice(1);
-const card = document.createElement('climate-arc-card') as ClimateArcCard;
-const editor = document.createElement('climate-arc-card-editor') as ClimateArcCardEditor;
+const card = document.createElement('arco-climate') as ArcoClimate;
+const editor = document.createElement('arco-climate-editor') as ArcoClimateEditor;
 let lastConfig: CardConfig = structuredClone(baseConfig);
 
 card.setConfig(lastConfig);
@@ -207,7 +207,7 @@ if (params === 'photo') {
   // Second reference (387×370): disc Ø280 at (41.5, 36.5), heat, 17.1 → setpoint on the right.
   document.body.style.cssText = 'margin:0;background:#191a22;--primary-text-color:#fff;--card-background-color:#191a22;width:387px;height:370px;position:relative;overflow:hidden';
   setState('climate.salotto', 'heat', { current_temperature: 17.1, temperature: 27.33 });
-  const cfg2: CardConfig = { type: 'custom:climate-arc-card', min: 14, max: 30, entities: ['climate.salotto'] };
+  const cfg2: CardConfig = { type: 'custom:arco-climate', min: 15, max: 24, entities: ['climate.salotto'] };
   lastConfig = cfg2;
   card.setConfig(cfg2);
   editor.setConfig(cfg2);
@@ -215,7 +215,7 @@ if (params === 'photo') {
   app.append(card);
 } else if (params === 'gallery') {
   document.body.style.cssText = 'margin:0;background:#191a22;--primary-text-color:#fff;--card-background-color:#191a22;width:1920px;height:480px;display:flex;align-items:center;justify-content:space-around';
-  const mkCfg = (entity: string, modes: Record<string, unknown> = {}): CardConfig => ({ type: 'custom:climate-arc-card', min: 14, max: 30, entities: [{ entity, modes: modes as never }] });
+  const mkCfg = (entity: string, modes: Record<string, unknown> = {}): CardConfig => ({ type: 'custom:arco-climate', min: 15, max: 24, entities: [{ entity, modes: modes as never }] });
   const items: CardConfig[] = [
     mkCfg('climate.g_heat'),
     mkCfg('climate.g_cool'),
@@ -223,7 +223,7 @@ if (params === 'photo') {
     mkCfg('climate.g_off'),
   ];
   for (const cfg of items) {
-    const el = document.createElement('climate-arc-card') as ClimateArcCard;
+    const el = document.createElement('arco-climate') as ArcoClimate;
     el.style.cssText = 'display:block;width:340px';
     el.setConfig(cfg);
     el.hass = hass;
@@ -239,7 +239,7 @@ if (params === 'photo') {
   cell.id = 'cell';
   cell.style.cssText = `width:${w}px;${hh === 'auto' ? '' : `height:${hh}px;`}outline:1px dashed #555;box-sizing:border-box`;
   setState('climate.salotto', 'heat', { current_temperature: 21.4, temperature: 23 });
-  const cfg3: CardConfig = { type: 'custom:climate-arc-card', min: 14, max: 30, entities: ['climate.salotto'] };
+  const cfg3: CardConfig = { type: 'custom:arco-climate', min: 15, max: 24, entities: ['climate.salotto'] };
   lastConfig = cfg3;
   card.setConfig(cfg3);
   editor.setConfig(cfg3);

@@ -1,4 +1,4 @@
-/** Shared types for Climate Arc Card. */
+/** Shared types for Arco Climate. */
 
 export const HVAC_MODES = ['off', 'heat', 'cool', 'heat_cool', 'auto', 'dry', 'fan_only'] as const;
 export type HvacMode = (typeof HVAC_MODES)[number];

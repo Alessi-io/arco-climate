@@ -1,4 +1,4 @@
-# Climate Arc Card
+# Arco Climate
 
 **One** single thermostat card for **all** your climate devices in your home.
 The card display your entities one at the time based on a priority order set by you.
@@ -6,9 +6,9 @@ All settings are configurable inside the visual editor, and you can change every
 
 🇮🇹 [Leggi in italiano](README.it.md)
 
-![Climate Arc Card](https://raw.githubusercontent.com/Alessi-io/climate-arc-card/main/images/preview.png)
+![Arco Climate](https://raw.githubusercontent.com/Alessi-io/arco-climate/main/images/preview.png)
 
-![Dry mode with two sensor pills](https://raw.githubusercontent.com/Alessi-io/climate-arc-card/main/images/dry-mode.png)
+![Dry mode with two sensor pills](https://raw.githubusercontent.com/Alessi-io/arco-climate/main/images/dry-mode.png)
 
 ## Features
 
@@ -33,15 +33,15 @@ All settings are configurable inside the visual editor, and you can change every
 
 ### Marketplace (recommended)
 
-1. Marketplace → ⋮ → **Custom repositories** → add `https://github.com/Alessi-io/climate-arc-card`, category **Dashboard**.
-2. Search and install **Climate Arc Card**, then reload the browser.
+1. Marketplace → ⋮ → **Custom repositories** → add `https://github.com/Alessi-io/arco-climate`, category **Dashboard**.
+2. Search and install **Arco Climate**, then reload the browser.
 
 Once the card is in the Marketplace default list you can skip step 1 and simply search for it.
 
 ### Manual
 
-1. Download `climate-arc-card.js` from the latest release, and put it into your `/config/www/`.
-2. Settings → Dashboards → ⋮ → **Resources** → add `/local/climate-arc-card.js` as a **JavaScript module**.
+1. Download `arco-climate.js` from the latest release, and put it into your `/config/www/`.
+2. Settings → Dashboards → ⋮ → **Resources** → add `/local/arco-climate.js` as a **JavaScript module**.
 
 ## Configuration
 
@@ -49,12 +49,12 @@ Everything can be set in the visual editor.
 YAML example:
 
 ```yaml
-type: custom:climate-arc-card
+type: custom:arco-climate
 temperature_entity: sensor.living_room_temperature   # big number + white dot
 # temperature_attribute: current_temperature         # optional, default: the state
-min: 14                      # scale minimum (°)
-max: 30                      # scale maximum (°)
-arc_angle: 240               # sweep of the arc in degrees (180–320)
+min: 15                      # scale minimum (°)
+max: 24                      # scale maximum (°)
+arc_angle: 235               # sweep of the arc in degrees (180–320)
 font_size: 87                # big number; scales together with the card
 decimals: 1                  # 0, 1 or 2
 decimals_position: top       # top | bottom
@@ -152,7 +152,7 @@ Both types also accept the style overrides `width`, `height`, `font_size`, `icon
 
 Colors are resolved in this order: the card configuration → these CSS variables (theme or card-mod) → the built-in defaults.
 
-`--climate-arc-card-bg`, `-disc`, `-track`, `-dot`, `-target-dot`, `-text`, `-pill`, `-pill-text`
+`--arco-climate-bg`, `-disc`, `-track`, `-dot`, `-target-dot`, `-text`, `-pill`, `-pill-text`
 
 ### Layout tips
 
@@ -165,7 +165,7 @@ Colors are resolved in this order: the card configuration → these CSS variable
 npm ci
 npm test            # unit tests (logic + geometry)
 npm run typecheck
-npm run build       # → dist/climate-arc-card.js
+npm run build       # → dist/arco-climate.js
 npm run preview     # card + editor outside Home Assistant → http://localhost:8080/dev/index.html
 ```
 

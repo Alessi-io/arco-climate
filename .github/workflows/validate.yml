@@ -33,6 +33,6 @@ jobs:
       - name: dist/ must match the sources
         run: |
           if ! git diff --exit-code --stat dist/; then
-            echo "::error::dist/climate-arc-card.js is out of date. Run 'npm run build' and commit dist/."
+            echo "::error::dist/arco-climate.js is out of date. Run 'npm run build' and commit dist/."
             exit 1
           fi

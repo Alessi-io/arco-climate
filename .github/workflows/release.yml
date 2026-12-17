@@ -1,7 +1,7 @@
 name: Release
 
 # Runs when you publish a GitHub Release: rebuilds the card and attaches
-# climate-arc-card.js to the release (HACS also reads dist/ from the tag).
+# arco-climate.js to the release (HACS also reads dist/ from the tag).
 on:
   release:
     types: [published]
@@ -22,4 +22,4 @@ jobs:
       - run: npm run build
       - uses: softprops/action-gh-release@v2
         with:
-          files: dist/climate-arc-card.js
+          files: dist/arco-climate.js

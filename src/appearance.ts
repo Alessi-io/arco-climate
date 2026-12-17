@@ -40,7 +40,7 @@ export const DEFAULT_UI_COLORS: Record<ComponentColor, string> = {
   button_text: '#ffffff',
 };
 
-/** Name of the theme CSS variable (`--climate-arc-card-<name>`) of each component color. */
+/** Name of the theme CSS variable (`--arco-climate-<name>`) of each component color. */
 export const THEME_VAR: Record<ComponentColor, string> = {
   background: 'bg',
   disc: 'disc',

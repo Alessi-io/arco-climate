@@ -1,6 +1,6 @@
 {
-  "name": "Climate Arc Card",
+  "name": "Arco Climate",
   "render_readme": true,
-  "filename": "climate-arc-card.js",
+  "filename": "arco-climate.js",
   "homeassistant": "2024.11.0"
 }

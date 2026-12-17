@@ -85,7 +85,7 @@ export function sanitizeButton(v: Record<string, any>): ButtonConfig {
   return out as ButtonConfig;
 }
 
-export class ClimateArcCardEditor extends LitElement {
+export class ArcoClimateEditor extends LitElement {
   static properties = {
     hass: { attribute: false },
     _config: { state: true },
@@ -392,7 +392,7 @@ export class ClimateArcCardEditor extends LitElement {
 
   private _colorField(key: string, label: string): TemplateResult {
     const { value, overridden } = this._colorEntry(key);
-    return html`<climate-arc-color-field
+    return html`<arco-climate-color-field
       .label=${label}
       .value=${value}
       .overridden=${overridden}
@@ -400,7 +400,7 @@ export class ClimateArcCardEditor extends LitElement {
       .alphaLabel=${t(this.hass, 'editor.opacity')}
       @color-changed=${(ev: CustomEvent<{ value: string }>) => this._colorChanged(key, ev.detail.value)}
       @color-reset=${() => this._colorChanged(key, undefined)}
-    ></climate-arc-color-field>`;
+    ></arco-climate-color-field>`;
   }
 
   /** Collapsible block used for the sections that ha-form cannot express. */
@@ -850,7 +850,7 @@ export class ClimateArcCardEditor extends LitElement {
     const colorField = (field: 'background' | 'color', labelKey: string, inheritedKey: ComponentColor) => {
       const inherited = this._colorEntry(inheritedKey).value;
       const own = bag[field];
-      return html`<climate-arc-color-field
+      return html`<arco-climate-color-field
         .label=${t(h, labelKey)}
         .value=${own === undefined ? inherited : (normalizeColor(own) ?? colorToCss(own, inherited))}
         .overridden=${own !== undefined}
@@ -858,7 +858,7 @@ export class ClimateArcCardEditor extends LitElement {
         .alphaLabel=${t(h, 'editor.opacity')}
         @color-changed=${(ev: CustomEvent<{ value: string }>) => this._pillColorChanged(i, mode, j, field, ev.detail.value)}
         @color-reset=${() => this._pillColorChanged(i, mode, j, field, undefined)}
-      ></climate-arc-color-field>`;
+      ></arco-climate-color-field>`;
     };
     return this._section(
       `e:${i}:m:${mode}:p:${j}`,
@@ -1092,13 +1092,13 @@ export class ClimateArcCardEditor extends LitElement {
   `;
 }
 
-if (!customElements.get('climate-arc-card-editor')) {
-  customElements.define('climate-arc-card-editor', ClimateArcCardEditor);
+if (!customElements.get('arco-climate-editor')) {
+  customElements.define('arco-climate-editor', ArcoClimateEditor);
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'climate-arc-card-editor': ClimateArcCardEditor;
+    'arco-climate-editor': ArcoClimateEditor;
   }
 }
 

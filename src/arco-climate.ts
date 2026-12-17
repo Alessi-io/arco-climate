@@ -45,7 +45,7 @@ interface Pending {
 const COMMIT_DELAY_MS = 700;
 const PENDING_TIMEOUT_MS = 5000;
 
-export class ClimateArcCard extends LitElement {
+export class ArcoClimate extends LitElement {
   static styles = cardStyles;
 
   static properties = {
@@ -65,14 +65,14 @@ export class ClimateArcCard extends LitElement {
   /* ---------- Home Assistant card API ---------- */
 
   static getConfigElement(): HTMLElement {
-    return document.createElement('climate-arc-card-editor');
+    return document.createElement('arco-climate-editor');
   }
 
   static getStubConfig(hass?: HomeAssistant): CardConfig {
     const ids = Object.keys(hass?.states ?? {})
       .filter((id) => id.startsWith('climate.'))
       .slice(0, 2);
-    return { type: 'custom:climate-arc-card', entities: ids.map((entity) => ({ entity })) };
+    return { type: 'custom:arco-climate', entities: ids.map((entity) => ({ entity })) };
   }
 
   setConfig(config: CardConfig): void {
@@ -356,29 +356,29 @@ export class ClimateArcCard extends LitElement {
   }
 }
 
-if (!customElements.get('climate-arc-card')) {
-  customElements.define('climate-arc-card', ClimateArcCard);
+if (!customElements.get('arco-climate')) {
+  customElements.define('arco-climate', ArcoClimate);
 }
 
 const w = window as unknown as { customCards?: Array<Record<string, unknown>> };
 w.customCards = w.customCards || [];
-if (!w.customCards.some((c) => c.type === 'climate-arc-card')) {
+if (!w.customCards.some((c) => c.type === 'arco-climate')) {
   w.customCards.push({
-    type: 'climate-arc-card',
-    name: 'Climate Arc Card',
+    type: 'arco-climate',
+    name: 'Climate',
     description: t(undefined, 'card.description'),
     preview: true,
   });
 }
 
 console.info(
-  `%c CLIMATE-ARC-CARD %c v${typeof __VERSION__ === 'string' ? __VERSION__ : 'dev'} `,
+  `%c ARCO-CLIMATE %c v${typeof __VERSION__ === 'string' ? __VERSION__ : 'dev'} `,
   'color:#fff;background:#3da5ff;font-weight:700;border-radius:3px 0 0 3px',
   'color:#3da5ff;background:#222;font-weight:700;border-radius:0 3px 3px 0',
 );
 
 declare global {
   interface HTMLElementTagNameMap {
-    'climate-arc-card': ClimateArcCard;
+    'arco-climate': ArcoClimate;
   }
 }

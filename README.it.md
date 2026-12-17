@@ -1,4 +1,4 @@
-# Climate Arc Card
+# Arco Climate
 
 **Un singolo** termostato per **tutti** i dispositivi climate di casa.
 La card mostra una entità alla volta in base alla lista delle priorità impostata.
@@ -6,7 +6,7 @@ Tutte le opzioni sono configurabili tramite l'editor visuale, ed è possibile pe
 
 🇬🇧 [English version](README.md)
 
-![Climate Arc Card](https://raw.githubusercontent.com/Alessi-io/climate-arc-card/main/images/preview.png)
+![Arco Climate](https://raw.githubusercontent.com/Alessi-io/arco-climate/main/images/preview.png)
 
 ## Funzioni
 
@@ -29,15 +29,15 @@ Tutte le opzioni sono configurabili tramite l'editor visuale, ed è possibile pe
 
 ## Installazione
 
-### Marketplace
+### Marketplace (consigliato)
 
-1. Marketplace → ⋮ → **Repository personalizzati** → aggiungi `https://github.com/Alessi-io/climate-arc-card`, categoria **Dashboard**.
-2. Installa **Climate Arc Card**, e ricarica il browser.
+1. Marketplace → ⋮ → **Repository personalizzati** → aggiungi `https://github.com/Alessi-io/arco-climate`, categoria **Dashboard**.
+2. Installa **Arco Climate**, e ricarica il browser.
 
 ### Manuale
 
-1. Scarica `climate-arc-card.js` dall'ultima release, e mettilo nel tuo `/config/www/`.
-2. Impostazioni → Plance → ⋮ → **Risorse** → aggiungi `/local/climate-arc-card.js` come **modulo JavaScript**.
+1. Scarica `arco-climate.js` dall'ultima release, e mettilo nel tuo `/config/www/`.
+2. Impostazioni → Plance → ⋮ → **Risorse** → aggiungi `/local/arco-climate.js` come **modulo JavaScript**.
 
 ## Configurazione
 

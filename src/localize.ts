@@ -4,7 +4,7 @@ import type { HomeAssistant } from './types';
 type Dict = Record<string, string>;
 
 const en: Dict = {
-  'card.name': 'Climate Arc Card',
+  'card.name': 'Arco Climate',
   'card.description': 'One thermostat gauge for all your climate entities, with per-mode customizable pills.',
   'card.empty': 'Add at least one climate entity in the card editor.',
   'card.no_value': '--',
@@ -118,7 +118,7 @@ const en: Dict = {
 };
 
 const it: Dict = {
-  'card.name': 'Climate Arc Card',
+  'card.name': 'Arco Climate',
   'card.description': 'Un unico termostato ad arco per tutti i tuoi dispositivi climate, con pillole personalizzabili per ogni modalità.',
   'card.empty': "Aggiungi almeno un'entità climate dall'editor della card.",
   'card.no_value': '--',

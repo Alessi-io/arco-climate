@@ -11,11 +11,11 @@ import type { ComponentColor } from './types';
  *
  * Colors, in order of precedence:
  *  1. the colors set in the card editor / YAML (inline `--cac-*` variables),
- *  2. theme / card-mod variables `--climate-arc-card-bg|disc|track|dot|target-dot|text|pill|pill-text`,
+ *  2. theme / card-mod variables `--arco-climate-card-bg|disc|track|dot|target-dot|text|pill|pill-text`,
  *  3. the defaults measured on the reference photo.
  */
 const c = (key: ComponentColor) =>
-  unsafeCSS(`var(--cac-${THEME_VAR[key]}, var(--climate-arc-card-${THEME_VAR[key]}, ${DEFAULT_UI_COLORS[key]}))`);
+  unsafeCSS(`var(--cac-${THEME_VAR[key]}, var(--arco-climate-card-${THEME_VAR[key]}, ${DEFAULT_UI_COLORS[key]}))`);
 
 export const cardStyles = css`
   :host {
