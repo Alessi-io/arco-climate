@@ -5,10 +5,11 @@ import {
   buttonsFor,
   defaultButtons,
   getTarget,
-  hexToRgb,
+  glowVisible,
+  readTemperature,
+  resolveTemperature,
   modesFor,
   pickActive,
-  pillsWidth,
   resolveConfig,
   roundToStep,
   splitNumber,
@@ -39,8 +40,8 @@ test('resolveConfig: defaults and validation', () => {
 
 test('resolveConfig: colors accept hex strings and rgb arrays', () => {
   const c = resolveConfig({ type: 'x', colors: { heat: [255, 0, 0], cool: '#00f' } });
-  assert.equal(c.colors.heat, 'rgb(255, 0, 0)');
-  assert.equal(c.colors.cool, '#00f');
+  assert.equal(c.colors.heat, '#ff0000');
+  assert.equal(c.colors.cool, '#0000ff');
   assert.ok(c.colors.dry); // default kept
 });
 
@@ -50,9 +51,115 @@ test('resolveConfig: clamps decimals and arc angle', () => {
   assert.equal(c.arc_angle, 90);
 });
 
-test('hexToRgb', () => {
-  assert.deepEqual(hexToRgb('#ff8a3d'), [255, 138, 61]);
-  assert.deepEqual(hexToRgb('#fff'), [255, 255, 255]);
+test('resolveConfig: new defaults match the reference photos', () => {
+  const c = resolveConfig({ type: 'x' });
+  assert.equal(c.colors.heat, '#e86243');
+  assert.equal(c.font_size, 87);
+  assert.deepEqual(c.glow, { enabled: true, size: 56, opacity: 72 });
+  assert.equal(c.max_size, 0);
+  assert.equal(c.padding, 0);
+  assert.equal(c.button.width, 64);
+  assert.equal(c.button.height, 48);
+  assert.deepEqual(c.button.radius, { top_left: 100, top_right: 100, bottom_right: 100, bottom_left: 100 });
+  assert.deepEqual(c.ui_colors, {});
+  assert.equal(c.temperature_entity, undefined);
+});
+
+test('resolveConfig: component colors keep alpha, invalid ones are ignored', () => {
+  const c = resolveConfig({
+    type: 'x',
+    colors: { disc: '#112233CC', button: 'var(--primary-color)', dot: [255, 255, 255, 0.5], text: '' },
+  });
+  assert.equal(c.ui_colors.disc, '#112233cc');
+  assert.equal(c.ui_colors.button, 'var(--primary-color)');
+  assert.equal(c.ui_colors.dot, '#ffffff80');
+  assert.equal(c.ui_colors.text, undefined);
+});
+
+test('resolveConfig: glow and button options are validated', () => {
+  const c = resolveConfig({
+    type: 'x',
+    glow: false,
+    glow_size: 20,
+    glow_opacity: 250,
+    max_size: 400,
+    padding: 90,
+    button_width: 80,
+    button_height: -5,
+    button_radius: { top_left: 10, bottom_right: 500 },
+  });
+  assert.equal(c.glow.enabled, false);
+  assert.equal(c.glow.size, 20);
+  assert.equal(c.glow.opacity, 100);
+  assert.equal(c.max_size, 400);
+  assert.equal(c.padding, 40);
+  assert.equal(c.button.width, 80);
+  assert.equal(c.button.height, 48); // invalid → default
+  assert.deepEqual(c.button.radius, { top_left: 10, top_right: 100, bottom_right: 100, bottom_left: 100 });
+});
+
+/* ---------------- fixed temperature sensor ---------------- */
+
+test('resolveTemperature: fixed sensor, independent of the active entity', () => {
+  const cfg = resolveConfig({
+    type: 'x',
+    entities: ['climate.a', 'climate.b'],
+    temperature_entity: 'sensor.soggiorno',
+  });
+  const hass = hassOf(
+    ent('climate.a', 'off', { current_temperature: 19 }),
+    ent('climate.b', 'heat', { current_temperature: 25 }),
+    ent('sensor.soggiorno', '21.3'),
+  );
+  const active = pickActive(cfg, hass)!;
+  assert.equal(active.entityConfig.entity, 'climate.b');
+  assert.equal(resolveTemperature(cfg, hass, active), 21.3);
+});
+
+test('resolveTemperature: unavailable sensor → no value (no fallback to the active entity)', () => {
+  const cfg = resolveConfig({ type: 'x', entities: ['climate.b'], temperature_entity: 'sensor.s' });
+  const hass = hassOf(ent('climate.b', 'heat', { current_temperature: 25 }), ent('sensor.s', 'unavailable'));
+  assert.equal(resolveTemperature(cfg, hass, pickActive(cfg, hass)), undefined);
+  assert.equal(resolveTemperature(cfg, hassOf(ent('climate.b', 'heat')), undefined), undefined);
+});
+
+test('resolveTemperature: without a sensor falls back to the active entity (old configs)', () => {
+  const cfg = resolveConfig({ type: 'x', entities: ['climate.b'] });
+  const hass = hassOf(ent('climate.b', 'heat', { current_temperature: 25 }));
+  assert.equal(resolveTemperature(cfg, hass, pickActive(cfg, hass)), 25);
+});
+
+test('readTemperature: attribute / climate / weather / sensor', () => {
+  assert.equal(readTemperature(ent('sensor.a', '18.5')), 18.5);
+  assert.equal(readTemperature(ent('sensor.a', 'unknown')), undefined);
+  assert.equal(readTemperature(ent('climate.a', 'cool', { current_temperature: '22' })), 22);
+  assert.equal(readTemperature(ent('weather.casa', 'sunny', { temperature: 9.5 })), 9.5);
+  assert.equal(readTemperature(ent('humidifier.x', 'on', { current_temp: 20 }), 'current_temp'), 20);
+  assert.equal(readTemperature(undefined), undefined);
+});
+
+/* ---------------- glow ---------------- */
+
+test('glowVisible: only while the entity driving the card is on', () => {
+  const entities = ['climate.a'];
+  const on = hassOf(ent('climate.a', 'heat'));
+  const off = hassOf(ent('climate.a', 'off'));
+  const gone = hassOf(ent('climate.a', 'unavailable'));
+  const cfg = resolveConfig({ type: 'x', entities });
+  assert.equal(glowVisible(cfg, pickActive(cfg, on)), true);
+  assert.equal(glowVisible(cfg, pickActive(cfg, off)), false);
+  assert.equal(glowVisible(cfg, pickActive(cfg, gone)), false);
+  assert.equal(glowVisible(cfg, undefined), false);
+  assert.equal(glowVisible(resolveConfig({ type: 'x', entities, glow: false }), pickActive(cfg, on)), false);
+  assert.equal(glowVisible(resolveConfig({ type: 'x', entities, glow_opacity: 0 }), pickActive(cfg, on)), false);
+});
+
+test('glowVisible: with active_when=action an idle thermostat has no glow', () => {
+  const cfg = resolveConfig({ type: 'x', entities: ['climate.a'], active_when: 'action' });
+  const idle = hassOf(ent('climate.a', 'heat', { hvac_action: 'idle' }));
+  const heating = hassOf(ent('climate.a', 'heat', { hvac_action: 'heating' }));
+  assert.equal(glowVisible(cfg, pickActive(cfg, idle)), false);
+  assert.equal(glowVisible(cfg, pickActive(cfg, heating)), true);
 });
 
 /* ---------------- active entity ---------------- */
@@ -132,12 +239,6 @@ test('splitNumber', () => {
   assert.deepEqual(splitNumber(17.2, 0), { int: '17', dec: '' });
   assert.deepEqual(splitNumber(17.256, 2), { int: '17', dec: '26' });
   assert.deepEqual(splitNumber(-3.5, 1), { int: '-3', dec: '5' });
-});
-
-test('pillsWidth: 2 pills match the reference photo (55.7%)', () => {
-  assert.ok(Math.abs(pillsWidth(2) - 55.8) < 0.2);
-  assert.equal(pillsWidth(0), 0);
-  assert.ok(pillsWidth(5) <= 66);
 });
 
 /* ---------------- buttons ---------------- */

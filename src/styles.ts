@@ -1,22 +1,33 @@
-import { css } from 'lit';
+import { css, unsafeCSS } from 'lit';
+
+import { DEFAULT_UI_COLORS, THEME_VAR } from './appearance';
+import type { ComponentColor } from './types';
 
 /**
- * Proportions are taken from the reference photo (disc Ø788):
- *  - pills: 211×126 → 26.8cqw × 16cqw, gap 17 → 2.2cqw, bottom margin 13.5%
- *  - icon ≈6.7cqw, pill text 6.1cqw
- *  - main digits: cap-height 185 → font-size ≈ 33% of the card width
- * Everything uses container query units (cqw) so the card scales as a whole.
+ * Proportions are taken from the reference photos (disc Ø280 in the second one):
+ *  - pills: 64×48 px for a 300 px card, gap 6, bottom margin 13.4 %
+ *  - icon 26 px, pill text 18 px, digits cap-height 20 % of the card
+ * Everything is expressed with container query units (cqw) so the card scales as a whole.
  *
- * Theming: override these CSS variables with themes / card-mod:
- *   --climate-arc-card-disc, -track, -pill, -text, -bg
+ * Colors, in order of precedence:
+ *  1. the colors set in the card editor / YAML (inline `--cac-*` variables),
+ *  2. theme / card-mod variables `--climate-arc-card-bg|disc|track|dot|target-dot|text|pill|pill-text`,
+ *  3. the defaults measured on the reference photo.
  */
+const c = (key: ComponentColor) =>
+  unsafeCSS(`var(--cac-${THEME_VAR[key]}, var(--climate-arc-card-${THEME_VAR[key]}, ${DEFAULT_UI_COLORS[key]}))`);
+
 export const cardStyles = css`
   :host {
     display: block;
+    height: 100%;
   }
 
   ha-card {
-    background: var(--climate-arc-card-bg, transparent);
+    display: block;
+    height: 100%;
+    box-sizing: border-box;
+    background: ${c('background')};
     box-shadow: none;
     border: none;
     overflow: visible;
@@ -25,30 +36,47 @@ export const cardStyles = css`
     --ha-card-border-width: 0px;
   }
 
-  .wrap {
-    --cac-disc: var(
-      --climate-arc-card-disc,
-      color-mix(in srgb, var(--card-background-color, #1c1c1c), black 40%)
-    );
-    --cac-track: var(
-      --climate-arc-card-track,
-      color-mix(in srgb, var(--primary-text-color, #e1e1e1) 11%, var(--cac-disc))
-    );
-    --cac-pill: var(
-      --climate-arc-card-pill,
-      color-mix(in srgb, var(--primary-text-color, #e1e1e1) 17%, var(--cac-disc))
-    );
-    --cac-pill-hover: color-mix(in srgb, var(--primary-text-color, #e1e1e1) 26%, var(--cac-disc));
-    --cac-text: var(--climate-arc-card-text, var(--primary-text-color, #fff));
-
-    position: relative;
+  /* ---------- free resizing ----------
+     .outer  = the space the dashboard gives to the card (auto height in masonry,
+               fixed in a sections-view cell / panel);
+     .box    = largest square-ish area that fits in it (width 100 %, height = width,
+               but never more than the available height);
+     .wrap   = the circle: the biggest square inside .box (optionally smaller). */
+  .outer {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .box {
+    container-type: size;
+    box-sizing: border-box;
     width: 100%;
+    max-width: var(--cac-max, none);
+    aspect-ratio: 1 / 1;
+    max-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wrap {
+    position: relative;
+    flex: none;
+    width: calc(min(100cqw, 100cqh) * var(--cac-scale, 1));
     aspect-ratio: 1 / 1;
     container-type: inline-size;
-    color: var(--cac-text);
+    color: ${c('text')};
     font-family: var(--primary-font-family, Roboto, 'Helvetica Neue', Arial, sans-serif);
     -webkit-tap-highlight-color: transparent;
     user-select: none;
+  }
+
+  /* ---------- glow (static, same color as the current mode) ---------- */
+  .glow {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
   }
 
   svg {
@@ -59,19 +87,22 @@ export const cardStyles = css`
     overflow: visible;
   }
   .disc {
-    fill: var(--cac-disc);
+    fill: ${c('disc')};
   }
   .track,
   .fill {
     fill: none;
-    stroke-width: 6.35;
+    stroke-width: 6.25;
     stroke-linecap: round;
   }
   .track {
-    stroke: var(--cac-track);
+    stroke: ${c('track')};
   }
   .dot {
-    fill: #fff;
+    fill: ${c('dot')};
+  }
+  .tdot {
+    fill: ${c('target_dot')};
   }
 
   /* ---------- temperature ---------- */
@@ -85,6 +116,7 @@ export const cardStyles = css`
     font-weight: 500;
     line-height: 1;
     white-space: nowrap;
+    color: ${c('text')};
     cursor: pointer;
     outline: none;
   }
@@ -107,58 +139,46 @@ export const cardStyles = css`
     bottom: calc(var(--fs) * 0.107);
   }
 
-  /* ---------- pills (Material Design 3 connected buttons) ---------- */
+  /* ---------- pills ----------
+     size, font, icon, corners and colors come from inline styles
+     (card-level defaults + per-pill overrides). */
   .pills {
     position: absolute;
     left: 50%;
-    bottom: 13.5%;
+    bottom: 13%;
     transform: translateX(-50%);
+    max-width: 92%;
     display: flex;
-    gap: 2.2cqw;
-    height: 16cqw;
+    align-items: center;
+    justify-content: center;
   }
   .pill {
     appearance: none;
-    flex: 1 1 0;
+    flex: 0 1 auto;
     min-width: 0;
-    height: 100%;
+    box-sizing: border-box;
     margin: 0;
-    padding: 0 2cqw;
+    padding: 0 0.4em;
     border: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 4cqw;
-    background: var(--cac-pill);
-    color: var(--cac-text);
+    gap: calc(var(--cac-icon) * 0.35);
+    overflow: hidden;
+    background-color: ${c('button')};
+    color: ${c('button_text')};
     font: inherit;
-    font-size: 6.1cqw;
+    font-size: inherit;
     font-weight: 500;
     line-height: 1;
     cursor: pointer;
-    /* inner corners: small */
-    border-radius: 1.5cqw;
-    transition:
-      border-radius 0.22s cubic-bezier(0.2, 0, 0, 1),
-      background-color 0.15s;
-  }
-  .pill:first-child {
-    border-top-left-radius: 8cqw;
-    border-bottom-left-radius: 8cqw;
-  }
-  .pill:last-child {
-    border-top-right-radius: 8cqw;
-    border-bottom-right-radius: 8cqw;
-  }
-  .pill:only-child {
-    border-radius: 8cqw;
+    transition: background-image 0.15s;
   }
   .pill:hover {
-    background: var(--cac-pill-hover);
+    background-image: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1));
   }
-  /* MD3: the pressed button morphs to fully round */
   .pill:active {
-    border-radius: 8cqw;
+    background-image: linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.18));
   }
   .pill:focus-visible {
     outline: 2px solid var(--primary-color, #03a9f4);
@@ -167,13 +187,14 @@ export const cardStyles = css`
   .pill[disabled] {
     opacity: 0.4;
     cursor: default;
+    background-image: none;
   }
   .pill ha-icon {
-    --mdc-icon-size: 6.7cqw;
+    --mdc-icon-size: var(--cac-icon);
     display: flex;
     flex: none;
-    width: 6.7cqw;
-    height: 6.7cqw;
+    width: var(--cac-icon);
+    height: var(--cac-icon);
   }
   .pill .label {
     min-width: 0;

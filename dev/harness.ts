@@ -79,9 +79,10 @@ class StubForm extends LitElement {
       return html`<label class="chk"><input name=${name} type="checkbox" .checked=${!!v} @change=${(e: Event) => this._emit(name, (e.target as HTMLInputElement).checked)} />${label}</label>`;
     }
     if (sel.entity) {
-      const dom = sel.entity.domain as string | undefined;
+      const raw = sel.entity.domain as string | string[] | undefined;
+      const doms = raw === undefined ? [] : Array.isArray(raw) ? raw : [raw];
       const ex: string[] = sel.entity.exclude_entities ?? [];
-      const ids = Object.keys(this.hass?.states ?? {}).filter((id) => (!dom || id.startsWith(dom + '.')) && !ex.includes(id));
+      const ids = Object.keys(this.hass?.states ?? {}).filter((id) => (!doms.length || doms.some((d) => id.startsWith(d + '.'))) && !ex.includes(id));
       return html`<label>${label}<select name=${name} @change=${(e: Event) => this._emit(name, (e.target as HTMLSelectElement).value || undefined)}><option value=""></option>${ids.concat(v && !ids.includes(v) ? [v] : []).map((id) => html`<option value=${id} ?selected=${id === v}>${id}</option>`)}</select></label>`;
     }
     if (sel.color_rgb) {
@@ -111,9 +112,15 @@ let states: Record<string, HassEntity> = {
   'climate.salotto': mk('climate.salotto', 'cool', { friendly_name: 'Salotto', current_temperature: 24.6, temperature: 22, hvac_modes: modesAll, hvac_action: 'cooling', min_temp: 16, max_temp: 30, target_temp_step: 0.5 }),
   'climate.camera': mk('climate.camera', 'off', { friendly_name: 'Camera', current_temperature: 21.3, temperature: 20, hvac_modes: ['off', 'heat', 'heat_cool'], hvac_action: 'off', target_temp_low: 19, target_temp_high: 24, min_temp: 16, max_temp: 30 }),
   'climate.bagno': mk('climate.bagno', 'off', { friendly_name: 'Bagno', current_temperature: 22.0, temperature: 23, hvac_modes: ['off', 'heat'], min_temp: 16, max_temp: 30 }),
+  'sensor.temp_casa': mk('sensor.temp_casa', '21.4', { unit_of_measurement: '°C', friendly_name: 'Temperatura casa', device_class: 'temperature' }),
   'sensor.umidita': mk('sensor.umidita', '69', { unit_of_measurement: '%', friendly_name: 'Umidità' }),
   'sensor.vetro': mk('sensor.vetro', '30', { friendly_name: 'Vetro' }),
   'light.lampada': mk('light.lampada', 'off', { friendly_name: 'Lampada' }),
+  // gallery (README screenshots)
+  'climate.g_heat': mk('climate.g_heat', 'heat', { friendly_name: 'Heat', current_temperature: 17.1, temperature: 27.3, hvac_modes: ['off', 'heat'], hvac_action: 'heating', min_temp: 14, max_temp: 30 }),
+  'climate.g_cool': mk('climate.g_cool', 'cool', { friendly_name: 'Cool', current_temperature: 26.2, temperature: 22, hvac_modes: ['off', 'cool'], hvac_action: 'cooling', min_temp: 14, max_temp: 30 }),
+  'climate.g_dry': mk('climate.g_dry', 'dry', { friendly_name: 'Dry', current_temperature: 17.2, hvac_modes: ['off', 'dry'], min_temp: 14, max_temp: 30 }),
+  'climate.g_off': mk('climate.g_off', 'off', { friendly_name: 'Off', current_temperature: 20.4, hvac_modes: ['off', 'heat'], min_temp: 14, max_temp: 30 }),
 };
 
 const calls: Array<{ domain: string; service: string; data: any }> = [];
@@ -196,6 +203,48 @@ if (params === 'photo') {
   setState('climate.salotto', 'dry', { current_temperature: 17.2 });
   card.style.cssText = 'position:absolute;left:40px;top:33px;width:394px';
   app.append(card);
+} else if (params === 'photo2') {
+  // Second reference (387×370): disc Ø280 at (41.5, 36.5), heat, 17.1 → setpoint on the right.
+  document.body.style.cssText = 'margin:0;background:#191a22;--primary-text-color:#fff;--card-background-color:#191a22;width:387px;height:370px;position:relative;overflow:hidden';
+  setState('climate.salotto', 'heat', { current_temperature: 17.1, temperature: 27.33 });
+  const cfg2: CardConfig = { type: 'custom:climate-arc-card', min: 14, max: 30, entities: ['climate.salotto'] };
+  lastConfig = cfg2;
+  card.setConfig(cfg2);
+  editor.setConfig(cfg2);
+  card.style.cssText = 'position:absolute;left:41.5px;top:36.5px;width:280px;height:280px';
+  app.append(card);
+} else if (params === 'gallery') {
+  document.body.style.cssText = 'margin:0;background:#191a22;--primary-text-color:#fff;--card-background-color:#191a22;width:1920px;height:480px;display:flex;align-items:center;justify-content:space-around';
+  const mkCfg = (entity: string, modes: Record<string, unknown> = {}): CardConfig => ({ type: 'custom:climate-arc-card', min: 14, max: 30, entities: [{ entity, modes: modes as never }] });
+  const items: CardConfig[] = [
+    mkCfg('climate.g_heat'),
+    mkCfg('climate.g_cool'),
+    mkCfg('climate.g_dry', { dry: [iconBtn('mdi:water-percent', 'sensor.umidita', { unit: '%' }), iconBtn('mdi:car-defrost-rear', 'sensor.vetro')] }),
+    mkCfg('climate.g_off'),
+  ];
+  for (const cfg of items) {
+    const el = document.createElement('climate-arc-card') as ClimateArcCard;
+    el.style.cssText = 'display:block;width:340px';
+    el.setConfig(cfg);
+    el.hass = hass;
+    app.append(el);
+  }
+  app.style.cssText = 'display:contents';
+} else if (params.startsWith('layout')) {
+  // #layout-500x200, #layout-200x500, #layout-300xauto : a "dashboard cell" of that size
+  const m = /^layout-(\d+)x(\d+|auto)$/.exec(params);
+  const [w, hh] = m ? [m[1], m[2]] : ['300', 'auto'];
+  document.body.style.cssText = 'margin:0;padding:40px;background:#191a22;--primary-text-color:#fff;--card-background-color:#191a22';
+  const cell = document.createElement('div');
+  cell.id = 'cell';
+  cell.style.cssText = `width:${w}px;${hh === 'auto' ? '' : `height:${hh}px;`}outline:1px dashed #555;box-sizing:border-box`;
+  setState('climate.salotto', 'heat', { current_temperature: 21.4, temperature: 23 });
+  const cfg3: CardConfig = { type: 'custom:climate-arc-card', min: 14, max: 30, entities: ['climate.salotto'] };
+  lastConfig = cfg3;
+  card.setConfig(cfg3);
+  editor.setConfig(cfg3);
+  cell.append(card);
+  app.append(cell);
 } else if (params === 'editor') {
   document.body.style.cssText = 'margin:0;padding:16px;background:#111217;--primary-text-color:#e1e1e1;--secondary-text-color:#9b9b9b;--divider-color:#333;--primary-color:#03a9f4;--card-background-color:#1c1c1c;font-family:Roboto,sans-serif';
   const wrap = document.createElement('div');

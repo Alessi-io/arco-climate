@@ -4,11 +4,17 @@
  * Kept separate so it can be unit-tested with `npm test`.
  */
 import {
+  COMPONENT_COLORS,
+  DEFAULT_GLOW,
+  colorToCss,
+  resolveButtonDefaults,
+} from './appearance';
+import {
   DEFAULT_TARGET_MODES,
   HVAC_MODES,
   type ButtonConfig,
   type CardConfig,
-  type ColorValue,
+  type ComponentColor,
   type EntityConfig,
   type HassEntity,
   type HomeAssistant,
@@ -20,14 +26,14 @@ export const DEFAULTS = {
   min: 10,
   max: 35,
   arc_angle: 240,
-  font_size: 100,
+  font_size: 87,
   decimals: 1,
   decimals_position: 'top',
   active_when: 'mode',
 } as const;
 
 export const DEFAULT_COLORS: Record<string, string> = {
-  heat: '#ff8a3d',
+  heat: '#e86243',
   cool: '#3da5ff',
   heat_cool: '#9c7bff',
   auto: '#3ccf91',
@@ -66,20 +72,6 @@ export function roundToStep(value: number, step: number): number {
   return Number(rounded.toFixed(decimalsOf(step)));
 }
 
-export function colorToCss(c: ColorValue | undefined, fallback: string): string {
-  if (typeof c === 'string' && c.trim() !== '') return c;
-  if (Array.isArray(c) && c.length >= 3 && c.slice(0, 3).every(isFiniteNumber)) {
-    return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
-  }
-  return fallback;
-}
-
-export function hexToRgb(hex: string): [number, number, number] {
-  const h = hex.replace('#', '');
-  const n = parseInt(h.length === 3 ? h.replace(/./g, (c) => c + c) : h, 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
 /* ------------------------------------------------------------------ */
 /* config                                                              */
 /* ------------------------------------------------------------------ */
@@ -113,9 +105,24 @@ export function resolveConfig(raw: CardConfig | undefined | null): ResolvedConfi
   for (const mode of HVAC_MODES) {
     colors[mode] = colorToCss(raw.colors?.[mode], DEFAULT_COLORS[mode]);
   }
+  // component colors: only the customized ones (the rest comes from the CSS defaults)
+  const ui_colors: Partial<Record<ComponentColor, string>> = {};
+  for (const key of COMPONENT_COLORS) {
+    const css = colorToCss(raw.colors?.[key], '');
+    if (css) ui_colors[key] = css;
+  }
+
+  const tempEntity = typeof raw.temperature_entity === 'string' ? raw.temperature_entity.trim() : '';
+  const tempAttr = typeof raw.temperature_attribute === 'string' ? raw.temperature_attribute.trim() : '';
+  const glowSize = toNumber(raw.glow_size);
+  const glowOpacity = toNumber(raw.glow_opacity);
+  const maxSize = toNumber(raw.max_size);
+  const pad = toNumber(raw.padding);
 
   return {
     entities: normalizeEntities(raw.entities),
+    temperature_entity: tempEntity || undefined,
+    temperature_attribute: tempEntity && tempAttr ? tempAttr : undefined,
     min,
     max,
     arc_angle: isFiniteNumber(arc) ? clamp(arc, 90, 340) : DEFAULTS.arc_angle,
@@ -124,7 +131,16 @@ export function resolveConfig(raw: CardConfig | undefined | null): ResolvedConfi
     decimals_position: raw.decimals_position === 'bottom' ? 'bottom' : DEFAULTS.decimals_position,
     active_when: raw.active_when === 'action' ? 'action' : DEFAULTS.active_when,
     target_modes: Array.isArray(raw.target_modes) ? raw.target_modes.map(String) : [...DEFAULT_TARGET_MODES],
+    glow: {
+      enabled: raw.glow === undefined ? DEFAULT_GLOW.enabled : raw.glow !== false && String(raw.glow) !== 'false',
+      size: isFiniteNumber(glowSize) && glowSize >= 0 ? glowSize : DEFAULT_GLOW.size,
+      opacity: isFiniteNumber(glowOpacity) ? clamp(glowOpacity, 0, 100) : DEFAULT_GLOW.opacity,
+    },
+    max_size: isFiniteNumber(maxSize) && maxSize > 0 ? maxSize : 0,
+    padding: isFiniteNumber(pad) ? clamp(pad, 0, 40) : 0,
+    button: resolveButtonDefaults(raw),
     colors,
+    ui_colors,
   };
 }
 
@@ -188,6 +204,45 @@ export function currentTemperature(stateObj: HassEntity | undefined): number | u
   return Number.isFinite(v) ? v : undefined;
 }
 
+/**
+ * Temperature of any entity: the chosen attribute, else `current_temperature`
+ * (climate), `temperature` (weather), else the state itself (sensor).
+ */
+export function readTemperature(stateObj: HassEntity | undefined, attribute?: string): number | undefined {
+  if (!stateObj) return undefined;
+  let raw: unknown;
+  if (attribute) raw = stateObj.attributes?.[attribute];
+  else {
+    const domain = stateObj.entity_id?.split('.')[0];
+    if (domain === 'climate') raw = stateObj.attributes?.current_temperature;
+    else if (domain === 'weather') raw = stateObj.attributes?.temperature;
+    else raw = stateObj.state;
+  }
+  const v = toNumber(raw);
+  return Number.isFinite(v) ? v : undefined;
+}
+
+/**
+ * Value of the big number and of the current-temperature dot: the fixed sensor
+ * chosen by the user; without one (older configs) the active entity's own
+ * `current_temperature`.
+ */
+export function resolveTemperature(
+  cfg: ResolvedConfig,
+  hass: HomeAssistant | undefined,
+  active: ActiveInfo | undefined,
+): number | undefined {
+  if (cfg.temperature_entity) {
+    return readTemperature(hass?.states?.[cfg.temperature_entity], cfg.temperature_attribute);
+  }
+  return currentTemperature(active?.stateObj);
+}
+
+/** The glow shows only while the entity driving the card is really on. */
+export function glowVisible(cfg: ResolvedConfig, active: ActiveInfo | undefined): boolean {
+  return cfg.glow.enabled && cfg.glow.opacity > 0 && !!active && isActive(active.stateObj, cfg.active_when);
+}
+
 export function getTarget(stateObj: HassEntity | undefined, mode: string, targetModes: string[]): Target {
   if (!stateObj || !targetModes.includes(mode)) return { kind: 'none' };
   const a = stateObj.attributes ?? {};
@@ -235,11 +290,4 @@ export function modesFor(stateObj: HassEntity | undefined): string[] {
   // `off` is always a possible state of a climate entity
   const withOff = known.includes('off') ? known : (['off', ...known] as string[]);
   return [...withOff, ...unknown];
-}
-
-/** Width (as % of the card) of the pills row for n pills. */
-export function pillsWidth(n: number): number {
-  if (n <= 0) return 0;
-  const w = 26.8 * n + 2.2 * (n - 1);
-  return Math.min(w, 66);
 }

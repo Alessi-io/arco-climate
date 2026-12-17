@@ -1,7 +1,7 @@
 {
   "name": "climate-arc-card",
-  "version": "1.0.0",
-  "description": "Thermostat-style Lovelace card that merges all your climate entities into one arc gauge, with per-mode customizable buttons.",
+  "version": "1.1.0",
+  "description": "Thermostat-style Lovelace card that merges all your climate entities into one arc gauge, with per-mode customizable pill buttons.",
   "type": "module",
   "license": "MIT",
   "scripts": {

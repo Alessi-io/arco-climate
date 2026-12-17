@@ -1,13 +1,13 @@
 /**
  * Gauge geometry. Everything lives in a 100×100 viewBox; the card's disc is
  * the whole square. Angles are in degrees, 0° = top, clockwise positive.
- * Proportions measured on the reference photo (disc Ø788 → arc r=310, stroke 50).
+ * Proportions measured on the reference photo (disc Ø280 → arc r=110.7, stroke 17.5, dot Ø11).
  */
 export const VIEWBOX = 100;
 export const CX = 50;
 export const CY = 50;
-export const R = 39.3;
-export const STROKE = 6.35;
+export const R = 39.55;
+export const STROKE = 6.25;
 export const DOT_R = 2.0;
 
 export interface Pt {

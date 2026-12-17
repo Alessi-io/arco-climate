@@ -3,18 +3,19 @@ import { styleMap } from 'lit/directives/style-map.js';
 
 import { consumeHeld, fireEvent, handleAction, pressEnd, pressStart } from './actions';
 import { buildArc, DOT_R } from './arc';
+import { COMPONENT_COLORS, THEME_VAR, cqw, resolvePillStyle } from './appearance';
 import { cardStyles } from './styles';
 import { lang, t } from './localize';
 import {
   buttonsFor,
   clamp,
-  currentTemperature,
   defaultStep,
   getTarget,
+  glowVisible,
   isFiniteNumber,
   pickActive,
-  pillsWidth,
   resolveConfig,
+  resolveTemperature,
   roundToStep,
   splitNumber,
   toNumber,
@@ -77,6 +78,7 @@ export class ClimateArcCard extends LitElement {
   setConfig(config: CardConfig): void {
     this._config = resolveConfig(config);
     const ids = new Set<string>();
+    if (this._config.temperature_entity) ids.add(this._config.temperature_entity);
     for (const e of this._config.entities) {
       ids.add(e.entity);
       for (const list of Object.values(e.modes ?? {})) {
@@ -90,8 +92,9 @@ export class ClimateArcCard extends LitElement {
     return 6;
   }
 
+  /** Sections view: 6 columns, height follows the width (square) unless the user sets the rows. */
   getGridOptions() {
-    return { columns: 6, rows: 'auto', min_columns: 3 };
+    return { columns: 6, rows: 'auto', min_columns: 2 };
   }
 
   /* ---------- lifecycle ---------- */
@@ -196,49 +199,98 @@ export class ClimateArcCard extends LitElement {
 
     const active = pickActive(cfg, this.hass)!;
     const st = this._effectiveState(active);
-    const current = currentTemperature(st);
+    // the big number and the white dot follow the fixed sensor, not the active entity
+    const current = resolveTemperature(cfg, this.hass, active);
     const target = getTarget(st, active.mode, cfg.target_modes);
     const targets = target.kind === 'single' ? [target.value] : target.kind === 'range' ? [target.low, target.high] : [];
     const arc = buildArc({ min: cfg.min, max: cfg.max, sweep: cfg.arc_angle, current, targets });
     const color = cfg.colors[active.mode] ?? cfg.colors.off;
     const num = current === undefined ? undefined : splitNumber(current, cfg.decimals);
     const buttons = buttonsFor(active.entityConfig, active.mode, cfg.target_modes);
-    const label = `${st?.attributes?.friendly_name ?? active.entityConfig.entity}: ${num ? `${num.int}${num.dec ? '.' + num.dec : ''}` : t(this.hass, 'card.no_value')}`;
+    const sensorName = cfg.temperature_entity
+      ? (this.hass?.states?.[cfg.temperature_entity]?.attributes?.friendly_name ?? cfg.temperature_entity)
+      : (st?.attributes?.friendly_name ?? active.entityConfig.entity);
+    const label = `${sensorName}: ${num ? `${num.int}${num.dec ? '.' + num.dec : ''}` : t(this.hass, 'card.no_value')}`;
+
+    // colors the user customized + maximum size, as CSS variables inherited by everything below
+    const cardVars: Record<string, string> = {};
+    for (const key of COMPONENT_COLORS) {
+      const v = cfg.ui_colors[key];
+      if (v) cardVars[`--cac-${THEME_VAR[key]}`] = v;
+    }
+    if (cfg.max_size > 0) cardVars['--cac-max'] = `${cfg.max_size}px`;
+
+    const glow = glowVisible(cfg, active)
+      ? html`<div
+          class="glow"
+          style=${styleMap({
+            'box-shadow': `0 0 ${cqw(cfg.glow.size)} 0 color-mix(in srgb, ${color} ${cfg.glow.opacity}%, transparent)`,
+          })}
+        ></div>`
+      : nothing;
 
     return html`
-      <ha-card>
-        <div class="wrap" style=${styleMap({ '--cac-fs': String(cfg.font_size) })}>
-          <svg viewBox="0 0 100 100" role="img" aria-label=${label}>
-            <circle class="disc" cx="50" cy="50" r="50"></circle>
-            <path class="track" d=${arc.track}></path>
-            ${arc.fill ? svg`<path class="fill" d=${arc.fill} style=${styleMap({ stroke: color })}></path>` : nothing}
-            ${arc.targets.map((p) => svg`<circle class="dot" cx=${p.x} cy=${p.y} r=${DOT_R}></circle>`)}
-            ${arc.current ? svg`<circle class="dot" cx=${arc.current.x} cy=${arc.current.y} r=${DOT_R}></circle>` : nothing}
-          </svg>
+      <ha-card style=${styleMap(cardVars)}>
+        <div class="outer">
+          <div class="box">
+            <div
+              class="wrap"
+              style=${styleMap({
+                '--cac-fs': String(cfg.font_size),
+                '--cac-scale': String(1 - (2 * cfg.padding) / 100),
+              })}
+            >
+              ${glow}
+              <svg viewBox="0 0 100 100" role="img" aria-label=${label}>
+                <circle class="disc" cx="50" cy="50" r="50"></circle>
+                <path class="track" d=${arc.track}></path>
+                ${arc.fill ? svg`<path class="fill" d=${arc.fill} style=${styleMap({ stroke: color })}></path>` : nothing}
+                ${arc.targets.map((p) => svg`<circle class="tdot" cx=${p.x} cy=${p.y} r=${DOT_R}></circle>`)}
+                ${arc.current ? svg`<circle class="dot" cx=${arc.current.x} cy=${arc.current.y} r=${DOT_R}></circle>` : nothing}
+              </svg>
 
-          <div
-            class="center"
-            role="button"
-            tabindex="0"
-            aria-label=${t(this.hass, 'card.more_info')}
-            @click=${() => this._moreInfo(active)}
-            @keydown=${(ev: KeyboardEvent) => (ev.key === 'Enter' || ev.key === ' ') && this._moreInfo(active)}
-          >
-            ${num
-              ? html`<span class="int">${num.int}${num.dec
-                    ? html`<span class="dec ${cfg.decimals_position}">${num.dec}</span>`
-                    : nothing}</span>`
-              : html`<span class="int">${t(this.hass, 'card.no_value')}</span>`}
+              <div
+                class="center"
+                role="button"
+                tabindex="0"
+                aria-label=${t(this.hass, 'card.more_info')}
+                @click=${() => this._moreInfo(active)}
+                @keydown=${(ev: KeyboardEvent) => (ev.key === 'Enter' || ev.key === ' ') && this._moreInfo(active)}
+              >
+                ${num
+                  ? html`<span class="int">${num.int}${num.dec
+                        ? html`<span class="dec ${cfg.decimals_position}">${num.dec}</span>`
+                        : nothing}</span>`
+                  : html`<span class="int">${t(this.hass, 'card.no_value')}</span>`}
+              </div>
+
+              ${buttons.length
+                ? html`<div class="pills" style=${styleMap({ gap: cqw(cfg.button.gap) })}>
+                    ${buttons.map((b) => this._renderButton(b, active, target.kind !== 'none'))}
+                  </div>`
+                : nothing}
+            </div>
           </div>
-
-          ${buttons.length
-            ? html`<div class="pills" style=${styleMap({ width: `${pillsWidth(buttons.length)}%` })}>
-                ${buttons.map((b) => this._renderButton(b, active, target.kind !== 'none'))}
-              </div>`
-            : nothing}
         </div>
       </ha-card>
     `;
+  }
+
+  /** Size, font, icon, corners and colors of one pill (card defaults + its own overrides). */
+  private _pillStyle(b: ButtonConfig) {
+    const p = resolvePillStyle(this._config!.button, b);
+    const r = p.radius;
+    const style: Record<string, string> = {
+      // a minimum: pills with an icon + a value grow to fit it instead of cutting the text
+      'min-width': cqw(p.width),
+      height: cqw(p.height),
+      'font-size': cqw(p.font_size),
+      '--cac-icon': cqw(p.icon_size),
+      'border-radius': `${cqw(r.top_left)} ${cqw(r.top_right)} ${cqw(r.bottom_right)} ${cqw(r.bottom_left)}`,
+    };
+    if (p.background) style['background-color'] = p.background;
+    if (p.color) style.color = p.color;
+    return styleMap(style);
   }
 
   private _moreInfo(active: ActiveInfo) {
@@ -250,6 +302,7 @@ export class ClimateArcCard extends LitElement {
     const up = b.type === 'setpoint_up';
     return html`<button
       class="pill"
+      style=${this._pillStyle(b)}
       ?disabled=${!hasTarget}
       aria-label=${t(this.hass, up ? 'card.step_up' : 'card.step_down')}
       @click=${() => this._step(active, b)}
@@ -268,6 +321,7 @@ export class ClimateArcCard extends LitElement {
 
     return html`<button
       class="pill"
+      style=${this._pillStyle(b)}
       aria-label=${text || b.icon || ''}
       @click=${(ev: Event) => {
         if (consumeHeld(ev.currentTarget as HTMLElement)) return;

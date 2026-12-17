@@ -7,24 +7,46 @@ import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 
 import { fireEvent } from './actions';
-import { modeLabel, t } from './localize';
 import {
-  DEFAULTS,
-  DEFAULT_COLORS,
+  DEFAULT_GLOW,
+  DEFAULT_UI_COLORS,
+  applyStyleForm,
+  clearStyle,
   colorToCss,
-  defaultButtons,
-  hexToRgb,
-  modesFor,
-  normalizeEntities,
-} from './logic';
-import { DEFAULT_TARGET_MODES, type ButtonConfig, type CardConfig, type EntityConfig, type HomeAssistant } from './types';
+  hasStyleOverrides,
+  normalizeColor,
+  resolveButtonDefaults,
+  sameColor,
+  styleToForm,
+} from './appearance';
+import './color-field';
+import { modeLabel, t } from './localize';
+import { DEFAULTS, DEFAULT_COLORS, defaultButtons, modesFor, normalizeEntities } from './logic';
+import {
+  DEFAULT_TARGET_MODES,
+  type ButtonConfig,
+  type CardConfig,
+  type ComponentColor,
+  type EntityConfig,
+  type HomeAssistant,
+} from './types';
 
 type EditorConfig = Omit<CardConfig, 'entities'> & { entities: EntityConfig[] };
 type Schema = Record<string, unknown>;
 type FormEvent = CustomEvent<{ value: Record<string, any> }>;
 
 const COLOR_MODES = ['heat', 'cool', 'heat_cool', 'auto', 'dry', 'fan_only'];
-const SIMPLE_KEYS = ['min', 'max', 'arc_angle', 'font_size', 'decimals', 'decimals_position', 'active_when', 'target_modes'] as const;
+const COMPONENT_KEYS: ComponentColor[] = ['background', 'disc', 'track', 'dot', 'target_dot', 'text', 'button', 'button_text'];
+const NUMBER_KEYS = ['min', 'max', 'arc_angle', 'font_size', 'decimals', 'max_size', 'padding', 'glow_size', 'glow_opacity'];
+const SIMPLE_KEYS = [
+  ...NUMBER_KEYS,
+  'decimals_position',
+  'active_when',
+  'target_modes',
+  'glow',
+] as const;
+/** Values that mean "default": the key is removed from the YAML instead of being written. */
+const OMIT_WHEN: Record<string, unknown> = { max_size: 0, padding: 0, glow: true };
 
 async function loadHaComponents() {
   if (customElements.get('ha-form')) return;
@@ -38,12 +60,6 @@ async function loadHaComponents() {
 }
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
-
-function toRgb(c: unknown, fallbackHex: string): number[] {
-  if (Array.isArray(c) && c.length >= 3) return c.slice(0, 3).map(Number);
-  if (typeof c === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c.trim())) return hexToRgb(c.trim());
-  return hexToRgb(fallbackHex);
-}
 
 /** Cleans what ha-form returns and drops keys that don't apply to the type. */
 export function sanitizeButton(v: Record<string, any>): ButtonConfig {
@@ -134,9 +150,45 @@ export class ClimateArcCardEditor extends LitElement {
   /* general settings (ha-form)                                          */
   /* ------------------------------------------------------------------ */
 
+  /** Temperature sensor (big number + white dot). */
+  private _sensorData(): Record<string, unknown> {
+    const c = this._config!;
+    return { temperature_entity: c.temperature_entity ?? '', temperature_attribute: c.temperature_attribute ?? '' };
+  }
+
+  private _sensorSchema(): Schema[] {
+    const id = this._config?.temperature_entity;
+    return [
+      {
+        name: 'temperature_entity',
+        selector: { entity: { domain: ['sensor', 'climate', 'weather', 'input_number', 'number'] } },
+      },
+      ...(id ? [{ name: 'temperature_attribute', selector: { attribute: { entity_id: id } } }] : []),
+    ];
+  }
+
+  private _sensorChanged(ev: FormEvent) {
+    ev.stopPropagation();
+    const v = ev.detail.value;
+    const cfg = this._config!;
+    const next: EditorConfig = { ...cfg };
+    const entity = typeof v.temperature_entity === 'string' ? v.temperature_entity : '';
+    if (entity !== (cfg.temperature_entity ?? '')) {
+      // another sensor: the attribute of the old one makes no sense any more
+      if (entity) next.temperature_entity = entity;
+      else delete next.temperature_entity;
+      delete next.temperature_attribute;
+    } else {
+      const attr = typeof v.temperature_attribute === 'string' ? v.temperature_attribute : '';
+      if (attr && entity) next.temperature_attribute = attr;
+      else delete next.temperature_attribute;
+    }
+    this._emit(next);
+  }
+
   private _generalData(): Record<string, unknown> {
     const c = this._config!;
-    const data: Record<string, unknown> = {
+    return {
       min: c.min ?? DEFAULTS.min,
       max: c.max ?? DEFAULTS.max,
       arc_angle: c.arc_angle ?? DEFAULTS.arc_angle,
@@ -145,9 +197,12 @@ export class ClimateArcCardEditor extends LitElement {
       decimals_position: c.decimals_position ?? DEFAULTS.decimals_position,
       active_when: c.active_when ?? DEFAULTS.active_when,
       target_modes: c.target_modes ?? DEFAULT_TARGET_MODES,
+      max_size: c.max_size ?? 0,
+      padding: c.padding ?? 0,
+      glow: c.glow ?? DEFAULT_GLOW.enabled,
+      glow_size: c.glow_size ?? DEFAULT_GLOW.size,
+      glow_opacity: c.glow_opacity ?? DEFAULT_GLOW.opacity,
     };
-    for (const m of COLOR_MODES) data[`color_${m}`] = toRgb(c.colors?.[m as 'heat'], DEFAULT_COLORS[m]);
-    return data;
   }
 
   private _generalSchema(): Schema[] {
@@ -175,7 +230,7 @@ export class ClimateArcCardEditor extends LitElement {
         name: '',
         title: t(h, 'editor.section.number'),
         schema: [
-          { name: 'font_size', selector: { number: { min: 40, max: 160, step: 1, mode: 'slider' } } },
+          { name: 'font_size', selector: { number: { min: 30, max: 160, step: 1, mode: 'slider' } } },
           {
             type: 'grid',
             name: '',
@@ -195,6 +250,25 @@ export class ClimateArcCardEditor extends LitElement {
               },
             ],
           },
+        ],
+      },
+      {
+        type: 'expandable',
+        name: '',
+        title: t(h, 'editor.section.size'),
+        schema: [
+          { name: 'max_size', selector: { number: { min: 0, max: 1200, step: 10, mode: 'box', unit_of_measurement: 'px' } } },
+          { name: 'padding', selector: { number: { min: 0, max: 40, step: 1, mode: 'slider', unit_of_measurement: '%' } } },
+        ],
+      },
+      {
+        type: 'expandable',
+        name: '',
+        title: t(h, 'editor.section.glow'),
+        schema: [
+          { name: 'glow', selector: { boolean: {} } },
+          { name: 'glow_size', selector: { number: { min: 0, max: 150, step: 1, mode: 'slider' } } },
+          { name: 'glow_opacity', selector: { number: { min: 0, max: 100, step: 1, mode: 'slider', unit_of_measurement: '%' } } },
         ],
       },
       {
@@ -223,18 +297,6 @@ export class ClimateArcCardEditor extends LitElement {
           },
         ],
       },
-      {
-        type: 'expandable',
-        name: '',
-        title: t(h, 'editor.section.colors'),
-        schema: [
-          {
-            type: 'grid',
-            name: '',
-            schema: COLOR_MODES.map((m) => ({ name: `color_${m}`, selector: { color_rgb: {} } })),
-          },
-        ],
-      },
     ];
   }
 
@@ -242,30 +304,159 @@ export class ClimateArcCardEditor extends LitElement {
     ev.stopPropagation();
     const v = ev.detail.value;
     const old = this._generalData();
-    const next: EditorConfig = { ...this._config! };
+    const next = { ...this._config! } as Record<string, unknown>;
 
     for (const key of SIMPLE_KEYS) {
       if (JSON.stringify(v[key]) === JSON.stringify(old[key])) continue;
-      const val = v[key];
+      let val = v[key];
       if (val === undefined || val === null || val === '' || (typeof val === 'number' && Number.isNaN(val))) {
-        delete (next as Record<string, unknown>)[key];
-      } else if (['min', 'max', 'arc_angle', 'font_size', 'decimals'].includes(key)) {
-        (next as Record<string, unknown>)[key] = Number(val);
-      } else {
-        (next as Record<string, unknown>)[key] = val;
+        delete next[key];
+        continue;
       }
+      if (NUMBER_KEYS.includes(key)) val = Number(val);
+      if (key in OMIT_WHEN && val === OMIT_WHEN[key]) delete next[key];
+      else next[key] = val;
     }
+    this._emit(next as unknown as EditorConfig);
+  }
 
-    const colors: Record<string, any> = { ...(next.colors ?? {}) };
-    for (const m of COLOR_MODES) {
-      const k = `color_${m}`;
-      if (JSON.stringify(v[k]) === JSON.stringify(old[k])) continue;
-      if (Array.isArray(v[k])) colors[m] = v[k];
-    }
+  /* ------------------------------------------------------------------ */
+  /* buttons style (card level)                                          */
+  /* ------------------------------------------------------------------ */
+
+  private _styleSchema(withGap: boolean): Schema[] {
+    const num = (name: string, min: number, max: number) => ({ name, selector: { number: { min, max, step: 1, mode: 'box' } } });
+    return [
+      { type: 'grid', name: '', schema: [num('width', 16, 240), num('height', 16, 160)] },
+      { type: 'grid', name: '', schema: [num('font_size', 6, 80), num('icon_size', 6, 100)] },
+      ...(withGap ? [num('gap', 0, 80)] : []),
+      {
+        type: 'grid',
+        name: '',
+        schema: [
+          num('radius_top_left', 0, 100),
+          num('radius_top_right', 0, 100),
+          num('radius_bottom_left', 0, 100),
+          num('radius_bottom_right', 0, 100),
+        ],
+      },
+    ];
+  }
+
+  private _styleLabel = (schema: { name?: string; title?: string }): string =>
+    schema.title ?? t(this.hass, `editor.style.${schema.name ?? ''}`);
+
+  private get _buttonBase() {
+    return resolveButtonDefaults(this._config ?? {});
+  }
+
+  private _buttonsStyleChanged(ev: FormEvent) {
+    ev.stopPropagation();
+    const cfg = this._config as unknown as Record<string, any>;
+    const shown = styleToForm(cfg, 'button_', this._buttonBase, true);
+    this._emit(applyStyleForm(cfg, 'button_', ev.detail.value, shown, true) as unknown as EditorConfig);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* colors                                                              */
+  /* ------------------------------------------------------------------ */
+
+  private _colorEntry(key: string): { value: string; overridden: boolean } {
+    const defaults = { ...DEFAULT_COLORS, ...DEFAULT_UI_COLORS } as Record<string, string>;
+    const def = defaults[key] ?? '#000000';
+    const raw = this._config?.colors?.[key as 'heat'];
+    const value = raw === undefined ? def : (normalizeColor(raw) ?? colorToCss(raw, def));
+    return { value, overridden: raw !== undefined && !sameColor(raw, def) };
+  }
+
+  private _colorChanged(key: string, value: string | undefined) {
+    const defaults = { ...DEFAULT_COLORS, ...DEFAULT_UI_COLORS } as Record<string, string>;
+    const colors: Record<string, any> = { ...(this._config?.colors ?? {}) };
+    if (value === undefined || sameColor(value, defaults[key])) delete colors[key];
+    else colors[key] = value;
+    const next = { ...this._config! };
     if (Object.keys(colors).length) next.colors = colors;
     else delete next.colors;
-
     this._emit(next);
+  }
+
+  private _resetColors() {
+    const next = { ...this._config! };
+    delete next.colors;
+    this._emit(next);
+  }
+
+  private _resetButtonsStyle() {
+    this._emit(clearStyle(this._config as unknown as Record<string, any>, 'button_', true) as unknown as EditorConfig);
+  }
+
+  private _colorField(key: string, label: string): TemplateResult {
+    const { value, overridden } = this._colorEntry(key);
+    return html`<climate-arc-color-field
+      .label=${label}
+      .value=${value}
+      .overridden=${overridden}
+      .resetLabel=${t(this.hass, 'editor.restore_default')}
+      .alphaLabel=${t(this.hass, 'editor.opacity')}
+      @color-changed=${(ev: CustomEvent<{ value: string }>) => this._colorChanged(key, ev.detail.value)}
+      @color-reset=${() => this._colorChanged(key, undefined)}
+    ></climate-arc-color-field>`;
+  }
+
+  /** Collapsible block used for the sections that ha-form cannot express. */
+  private _section(key: string, title: string, body: () => TemplateResult, badge?: string): TemplateResult {
+    const open = this._open.has(key);
+    return html`
+      <div class="sec">
+        <button class="shead" type="button" aria-expanded=${open} @click=${() => this._toggle(key)}>
+          <span class="grow">${title}</span>
+          ${badge ? html`<span class="badge">${badge}</span>` : nothing}
+          <ha-icon .icon=${open ? 'mdi:chevron-up' : 'mdi:chevron-down'}></ha-icon>
+        </button>
+        ${open ? html`<div class="sbody">${body()}</div>` : nothing}
+      </div>
+    `;
+  }
+
+  private _renderButtonsStyle(): TemplateResult {
+    const h = this.hass;
+    const cfg = this._config as unknown as Record<string, any>;
+    return html`
+      <div class="help">${t(h, 'editor.style_help')}</div>
+      <ha-form
+        .hass=${h}
+        .data=${styleToForm(cfg, 'button_', this._buttonBase, true)}
+        .schema=${this._styleSchema(true)}
+        .computeLabel=${this._styleLabel}
+        @value-changed=${this._buttonsStyleChanged}
+      ></ha-form>
+      ${hasStyleOverrides(cfg, 'button_', false)
+        ? html`<div class="row">
+            <button class="btn ghost" type="button" @click=${() => this._resetButtonsStyle()}>
+              <ha-icon icon="mdi:restore"></ha-icon>${t(h, 'editor.restore_default')}
+            </button>
+          </div>`
+        : nothing}
+    `;
+  }
+
+  private _renderColors(): TemplateResult {
+    const h = this.hass;
+    const anyCustom = [...COMPONENT_KEYS, ...COLOR_MODES].some((k) => this._colorEntry(k).overridden);
+    return html`
+      <div class="help">${t(h, 'editor.colors_help')}</div>
+      <div class="subtitle">${t(h, 'editor.colors_components')}</div>
+      ${COMPONENT_KEYS.map((k) => this._colorField(k, t(h, `editor.color.${k}`)))}
+      <div class="subtitle">${t(h, 'editor.colors_modes')}</div>
+      ${COLOR_MODES.map((m) => this._colorField(m, modeLabel(h, m)))}
+      ${anyCustom
+        ? html`<div class="row">
+            <button class="btn ghost" type="button" @click=${() => this._resetColors()}>
+              <ha-icon icon="mdi:restore"></ha-icon>${t(h, 'editor.restore_all_colors')}
+            </button>
+          </div>`
+        : nothing}
+    `;
   }
 
   /* ------------------------------------------------------------------ */
@@ -344,7 +535,14 @@ export class ClimateArcCardEditor extends LitElement {
     });
   }
 
+  /** Pill indexes shift when pills move: close their style panels instead of mixing them up. */
+  private _closePillPanels(i: number, mode: string) {
+    const prefix = `e:${i}:m:${mode}:p:`;
+    this._open = new Set([...this._open].filter((k) => !k.startsWith(prefix)));
+  }
+
   private _moveButton(i: number, mode: string, j: number, dir: -1 | 1) {
+    this._closePillPanels(i, mode);
     this._setButtons(i, mode, (list) => {
       const k = j + dir;
       if (k < 0 || k >= list.length) return list;
@@ -433,9 +631,7 @@ export class ClimateArcCardEditor extends LitElement {
 
   private _computeLabel = (schema: { name?: string; title?: string }): string => {
     if (schema.title) return schema.title;
-    const name = schema.name ?? '';
-    if (name.startsWith('color_')) return modeLabel(this.hass, name.slice(6));
-    return t(this.hass, `editor.${name}`);
+    return t(this.hass, `editor.${schema.name ?? ''}`);
   };
 
   private _icon(icon: string, labelKey: string, onClick: () => void, disabled = false): TemplateResult {
@@ -477,6 +673,16 @@ export class ClimateArcCardEditor extends LitElement {
           ></ha-form>`,
         )}
 
+        <div class="title sep">${t(h, 'editor.sensor')}</div>
+        <div class="help">${t(h, 'editor.sensor_help')}</div>
+        <ha-form
+          .hass=${h}
+          .data=${this._sensorData()}
+          .schema=${this._sensorSchema()}
+          .computeLabel=${this._computeLabel}
+          @value-changed=${this._sensorChanged}
+        ></ha-form>
+
         <ha-form
           class="general"
           .hass=${h}
@@ -485,6 +691,19 @@ export class ClimateArcCardEditor extends LitElement {
           .computeLabel=${this._computeLabel}
           @value-changed=${this._generalChanged}
         ></ha-form>
+
+        ${this._section(
+          's:buttons',
+          t(h, 'editor.section.buttons'),
+          () => this._renderButtonsStyle(),
+          hasStyleOverrides(this._config as unknown as Record<string, any>, 'button_', false) ? t(h, 'editor.customized') : undefined,
+        )}
+        ${this._section(
+          's:colors',
+          t(h, 'editor.section.colors'),
+          () => this._renderColors(),
+          [...COMPONENT_KEYS, ...COLOR_MODES].some((k) => this._colorEntry(k).overridden) ? t(h, 'editor.customized') : undefined,
+        )}
       </div>
     `;
   }
@@ -577,9 +796,10 @@ export class ClimateArcCardEditor extends LitElement {
           <span class="grow">${t(this.hass, 'editor.pill', { n: j + 1 })}</span>
           ${this._icon('mdi:arrow-up', 'editor.move_up', () => this._moveButton(i, mode, j, -1), j === 0)}
           ${this._icon('mdi:arrow-down', 'editor.move_down', () => this._moveButton(i, mode, j, 1), j === n - 1)}
-          ${this._icon('mdi:delete-outline', 'editor.remove', () =>
-            this._setButtons(i, mode, (l) => l.filter((_, k) => k !== j)),
-          )}
+          ${this._icon('mdi:delete-outline', 'editor.remove', () => {
+            this._closePillPanels(i, mode);
+            this._setButtons(i, mode, (l) => l.filter((_, k) => k !== j));
+          })}
         </div>
         <ha-form
           .hass=${this.hass}
@@ -588,8 +808,82 @@ export class ClimateArcCardEditor extends LitElement {
           .computeLabel=${this._computeLabel}
           @value-changed=${(ev: FormEvent) => this._buttonChanged(i, mode, j, ev)}
         ></ha-form>
+        ${this._renderPillStyle(i, mode, b, j)}
       </div>
     `;
+  }
+
+  /* ---------- per-pill style (size, corners, colors) ---------- */
+
+  private _pillStyleChanged(i: number, mode: string, j: number, ev: FormEvent) {
+    ev.stopPropagation();
+    this._setButtons(i, mode, (list) => {
+      const b = list[j] as unknown as Record<string, any>;
+      const shown = styleToForm(b, '', this._buttonBase, false);
+      const next = applyStyleForm(b, '', ev.detail.value, shown, false) as unknown as ButtonConfig;
+      return list.map((x, k) => (k === j ? next : x));
+    });
+  }
+
+  private _pillColorChanged(i: number, mode: string, j: number, field: 'background' | 'color', value: string | undefined) {
+    this._setButtons(i, mode, (list) =>
+      list.map((x, k) => {
+        if (k !== j) return x;
+        const next = { ...x } as Record<string, any>;
+        if (value === undefined) delete next[field];
+        else next[field] = value;
+        return next as ButtonConfig;
+      }),
+    );
+  }
+
+  private _resetPillStyle(i: number, mode: string, j: number) {
+    this._setButtons(i, mode, (list) =>
+      list.map((x, k) => (k === j ? (clearStyle(x as unknown as Record<string, any>, '', false, true) as unknown as ButtonConfig) : x)),
+    );
+  }
+
+  private _renderPillStyle(i: number, mode: string, b: ButtonConfig, j: number): TemplateResult {
+    const h = this.hass;
+    const bag = b as unknown as Record<string, any>;
+    const custom = hasStyleOverrides(bag, '', true);
+    const colorField = (field: 'background' | 'color', labelKey: string, inheritedKey: ComponentColor) => {
+      const inherited = this._colorEntry(inheritedKey).value;
+      const own = bag[field];
+      return html`<climate-arc-color-field
+        .label=${t(h, labelKey)}
+        .value=${own === undefined ? inherited : (normalizeColor(own) ?? colorToCss(own, inherited))}
+        .overridden=${own !== undefined}
+        .resetLabel=${t(h, 'editor.inherit')}
+        .alphaLabel=${t(h, 'editor.opacity')}
+        @color-changed=${(ev: CustomEvent<{ value: string }>) => this._pillColorChanged(i, mode, j, field, ev.detail.value)}
+        @color-reset=${() => this._pillColorChanged(i, mode, j, field, undefined)}
+      ></climate-arc-color-field>`;
+    };
+    return this._section(
+      `e:${i}:m:${mode}:p:${j}`,
+      t(h, 'editor.pill_style'),
+      () => html`
+        <div class="help">${t(h, 'editor.pill_style_help')}</div>
+        <ha-form
+          .hass=${h}
+          .data=${styleToForm(bag, '', this._buttonBase, false)}
+          .schema=${this._styleSchema(false)}
+          .computeLabel=${this._styleLabel}
+          @value-changed=${(ev: FormEvent) => this._pillStyleChanged(i, mode, j, ev)}
+        ></ha-form>
+        ${colorField('background', 'editor.color.button', 'button')}
+        ${colorField('color', 'editor.color.button_text', 'button_text')}
+        ${custom
+          ? html`<div class="row">
+              <button class="btn ghost" type="button" @click=${() => this._resetPillStyle(i, mode, j)}>
+                <ha-icon icon="mdi:restore"></ha-icon>${t(h, 'editor.inherit_all')}
+              </button>
+            </div>`
+          : nothing}
+      `,
+      custom ? t(h, 'editor.customized') : undefined,
+    );
   }
 
   static styles = css`
@@ -619,6 +913,50 @@ export class ClimateArcCardEditor extends LitElement {
     }
     .general {
       margin-top: 8px;
+    }
+    .title.sep {
+      margin-top: 12px;
+    }
+    .subtitle {
+      margin-top: 8px;
+      font-size: 0.9em;
+      font-weight: 500;
+      color: var(--secondary-text-color);
+    }
+
+    .sec {
+      border: 1px solid var(--divider-color);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .shead {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 0;
+      background: transparent;
+      color: var(--primary-text-color);
+      font: inherit;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+    }
+    .sbody {
+      padding: 4px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .badge {
+      flex: none;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 0.75em;
+      font-weight: 500;
+      background: color-mix(in srgb, var(--primary-color) 18%, transparent);
+      color: var(--primary-color);
     }
 
     .ecard {
