@@ -152,11 +152,6 @@ export class ArcoClimateEditor extends LitElement {
   /* ------------------------------------------------------------------ */
 
   /** Temperature sensor (big number + white dot). */
-  private _sensorData(): Record<string, unknown> {
-    const c = this._config!;
-    return { temperature_entity: c.temperature_entity ?? '', temperature_attribute: c.temperature_attribute ?? '' };
-  }
-
   private _sensorSchema(): Schema[] {
     const id = this._config?.temperature_entity;
     return [
@@ -168,14 +163,11 @@ export class ArcoClimateEditor extends LitElement {
     ];
   }
 
-  private _sensorChanged(ev: FormEvent) {
-    ev.stopPropagation();
-    const v = ev.detail.value;
+  /** Applies the sensor fields of the general form to `next` (another sensor drops the old attribute). */
+  private _applySensor(next: Record<string, unknown>, v: Record<string, unknown>) {
     const cfg = this._config!;
-    const next: EditorConfig = { ...cfg };
     const entity = typeof v.temperature_entity === 'string' ? v.temperature_entity : '';
     if (entity !== (cfg.temperature_entity ?? '')) {
-      // another sensor: the attribute of the old one makes no sense any more
       if (entity) next.temperature_entity = entity;
       else delete next.temperature_entity;
       delete next.temperature_attribute;
@@ -184,12 +176,13 @@ export class ArcoClimateEditor extends LitElement {
       if (attr && entity) next.temperature_attribute = attr;
       else delete next.temperature_attribute;
     }
-    this._emit(next);
   }
 
   private _generalData(): Record<string, unknown> {
     const c = this._config!;
     return {
+      temperature_entity: c.temperature_entity ?? '',
+      temperature_attribute: c.temperature_attribute ?? '',
       min: c.min ?? DEFAULTS.min,
       max: c.max ?? DEFAULTS.max,
       scale_mode: c.scale_mode ?? 'global',
@@ -241,6 +234,7 @@ export class ArcoClimateEditor extends LitElement {
         name: '',
         title: t(h, 'editor.section.number'),
         schema: [
+          ...this._sensorSchema(),
           { name: 'font_size', selector: { number: { min: 30, max: 160, step: 1, mode: 'slider' } } },
           {
             type: 'grid',
@@ -317,6 +311,7 @@ export class ArcoClimateEditor extends LitElement {
     const old = this._generalData();
     const next = { ...this._config! } as Record<string, unknown>;
 
+    this._applySensor(next, v);
     for (const key of SIMPLE_KEYS) {
       if (JSON.stringify(v[key]) === JSON.stringify(old[key])) continue;
       let val = v[key];
@@ -640,6 +635,9 @@ export class ArcoClimateEditor extends LitElement {
   /* rendering                                                           */
   /* ------------------------------------------------------------------ */
 
+  private _computeHelper = (schema: { name?: string }): string =>
+    schema.name === 'temperature_entity' ? t(this.hass, 'editor.sensor_help') : '';
+
   private _computeLabel = (schema: { name?: string; title?: string }): string => {
     if (schema.title) return schema.title;
     return t(this.hass, `editor.${schema.name ?? ''}`);
@@ -684,22 +682,13 @@ export class ArcoClimateEditor extends LitElement {
           ></ha-form>`,
         )}
 
-        <div class="title sep">${t(h, 'editor.sensor')}</div>
-        <div class="help">${t(h, 'editor.sensor_help')}</div>
-        <ha-form
-          .hass=${h}
-          .data=${this._sensorData()}
-          .schema=${this._sensorSchema()}
-          .computeLabel=${this._computeLabel}
-          @value-changed=${this._sensorChanged}
-        ></ha-form>
-
         <ha-form
           class="general"
           .hass=${h}
           .data=${this._generalData()}
           .schema=${this._generalSchema()}
           .computeLabel=${this._computeLabel}
+          .computeHelper=${this._computeHelper}
           @value-changed=${this._generalChanged}
         ></ha-form>
 
