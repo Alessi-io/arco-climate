@@ -1,6 +1,10 @@
 # Climate Arc Card
 
-One round thermostat for **all** the climate devices in your home. The card shows the temperature of a **sensor you choose**, an arc gauge with the setpoint of whichever device is on (by the priority you choose), a soft **glow** in the color of the current mode, and pill buttons you can customize **per device and per HVAC mode**. Every color, size and corner is configurable.
+**One** single thermostat card for **all** your climate devices in your home.
+The card display your entities one at the time based on a priority order set by you.
+All settings are configurable inside the visual editor, and you can change every colors, sizes and corners.
+
+ buttons you can customize 
 
 🇮🇹 [Leggi in italiano](README.it.md)
 
@@ -10,39 +14,41 @@ One round thermostat for **all** the climate devices in your home. The card show
 
 ## Features
 
-- **Several climate entities, one card.** Pick them in the visual editor and order them: when more than one is on, the first in the list drives the card (arc band, setpoint, pills, glow color).
-- **Fixed temperature sensor.** The big number and the white dot always show the sensor (or entity attribute) you choose – they do not jump when another device becomes active. Without a sensor the active climate entity's own `current_temperature` is used.
-- **Arc gauge** with configurable min / max and opening angle.
-  - A white dot marks the **current** temperature.
+- **Multiple climate entities, one card**: Pick them in the visual editor and order them. When more than one is on, the order of the list set wich one is displayed.
+- **Ambient termperature sensor**: The big number and the white dot show a sensor of your choice. Without a sensor the active climate entity's own `current_temperature` is used.
+- **Arc gauge**:
+  - Configurable min / max and opening angle.
+  - A dot marks the **current** temperature.
   - A second dot appears when the active mode has a **setpoint**; the arc between the two dots is filled with the **color of the mode**. Dual-setpoint modes (`heat_cool`) show both setpoints.
-- **Static glow** behind the circle in the color of the current mode. It is off when no device is on. You can switch it off and set its size and transparency.
-- **Big temperature** in the middle: font size and number of decimals (0–2); decimals are small and can sit on **top** (superscript) or **bottom**.
-- **Everything is customizable in color *and* transparency** (`#RRGGBB` / `#RRGGBBAA`): card background, circle, arc, both dots, temperature text, buttons, button text and icons, plus the color of every mode. The defaults match the reference design, and a button restores them (per color or all at once).
-- **Resizable.** The card fills whatever space the dashboard gives it (masonry, sections view with custom rows, panel…): the circle is always as large as fits and centered. Optional `max_size` and `padding`.
-- **Pills at the bottom, different for every mode of every device:**
-  - `setpoint −` / `setpoint +` (debounced, optimistic, respects the entity's step / min / max),
-  - or fully custom pills: any icon, optional entity state / attribute (+ unit, + text), with **tap** and **hold** actions (more-info, toggle, navigate, URL, perform-action…).
-  - **Style:** by default all four corners are fully round (100 %); each corner is independent. Width, height, font size, icon size and gap are configurable for all pills, and any pill can override them (and its colors).
+- **Temperature**: Big number in the middle. You can change the font size and number of decimals (decimals are small and can sit on **top** or **bottom**).
+- **Custom buttons**: You can set different buttons *per device* and *per HVAC mode*.
+  - dafault `setpoint −` / `setpoint +` that respects the entity's step / min / max),
+  - or fully custom buttons: choose any icon, optional entity state / attribute (+ unit, + text), with **tap** and **hold** actions.
+  - **Style**: Change each corner radius independently. Width, height, font size, icon size and gap are configurable.
+- **Glow**: A customizable glow behind the card, that shine in the color of the current mode. It is off when no device is on.
+- **Everything is customizable in color *and* transparency**: Freely change the colors of entities modes, card background, arc, temperature dots, temperature text, buttons, button text and icons.
+- **Resizable**: The card fills whatever space the dashboard gives it (masonry, sections view with custom rows, panel…): the circle is always as large as fits and centered. Optional `max_size` and `padding`.
 - Tap the temperature to open the *more-info* dialog of the active device.
-- English and Italian editor.
+- **Languages**: The visual editor is available in English and Italian.
 
 ## Installation
 
-### HACS (recommended)
+### Marketplace (recommended)
 
-1. HACS → ⋮ → **Custom repositories** → add `https://github.com/Alessi-io/climate-arc-card`, category **Dashboard** (Lovelace).
-2. Install **Climate Arc Card**, then reload the browser.
+1. Marketplace → ⋮ → **Custom repositories** → add `https://github.com/Alessi-io/climate-arc-card`, category **Dashboard**.
+2. Search and install **Climate Arc Card**, then reload the browser.
 
-Once the card is in the HACS default list you can skip step 1 and simply search for it.
+Once the card is in the Marketplace default list you can skip step 1 and simply search for it.
 
 ### Manual
 
-1. Download `climate-arc-card.js` from the latest release into `/config/www/`.
+1. Download `climate-arc-card.js` from the latest release, and put it into your `/config/www/`.
 2. Settings → Dashboards → ⋮ → **Resources** → add `/local/climate-arc-card.js` as a **JavaScript module**.
 
 ## Configuration
 
-Everything can be set in the visual editor. YAML example:
+Everything can be set in the visual editor.
+YAML example:
 
 ```yaml
 type: custom:climate-arc-card
