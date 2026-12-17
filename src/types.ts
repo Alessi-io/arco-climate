@@ -113,6 +113,8 @@ export interface EntityConfig {
   entity: string;
   /** Pills shown for each hvac mode. A mode that is absent gets the defaults. */
   modes?: Partial<Record<HvacMode, ButtonConfig[]>>;
+  /** Arc limits of this entity per hvac mode (used when `scale_mode: per_mode`). Missing = card-level min / max. */
+  scale?: Partial<Record<HvacMode, { min?: number; max?: number }>>;
 }
 
 export interface CardConfig {
@@ -124,8 +126,11 @@ export interface CardConfig {
   /** Attribute of `temperature_entity` (default: its state; `current_temperature` for climate). */
   temperature_attribute?: string;
 
+  /** Card-level arc limits (the only ones with `scale_mode: global`, the fallback with `per_mode`). */
   min?: number;
   max?: number;
+  /** `global`: one min / max for the whole card (default). `per_mode`: each mode of each entity can have its own. */
+  scale_mode?: 'global' | 'per_mode';
   arc_angle?: number;
   font_size?: number;
   decimals?: number;
@@ -173,6 +178,7 @@ export interface ResolvedConfig {
   temperature_attribute?: string;
   min: number;
   max: number;
+  scale_mode: 'global' | 'per_mode';
   arc_angle: number;
   font_size: number;
   decimals: 0 | 1 | 2;
