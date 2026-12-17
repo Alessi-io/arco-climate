@@ -44,9 +44,10 @@ const SIMPLE_KEYS = [
   'active_when',
   'target_modes',
   'glow',
+  'scale_mode',
 ] as const;
 /** Values that mean "default": the key is removed from the YAML instead of being written. */
-const OMIT_WHEN: Record<string, unknown> = { max_size: 0, padding: 0, glow: true };
+const OMIT_WHEN: Record<string, unknown> = { max_size: 0, padding: 0, glow: true, scale_mode: 'global' };
 
 async function loadHaComponents() {
   if (customElements.get('ha-form')) return;
@@ -191,6 +192,7 @@ export class ArcoClimateEditor extends LitElement {
     return {
       min: c.min ?? DEFAULTS.min,
       max: c.max ?? DEFAULTS.max,
+      scale_mode: c.scale_mode ?? 'global',
       arc_angle: c.arc_angle ?? DEFAULTS.arc_angle,
       font_size: c.font_size ?? DEFAULTS.font_size,
       decimals: String(c.decimals ?? DEFAULTS.decimals),
@@ -214,6 +216,15 @@ export class ArcoClimateEditor extends LitElement {
         name: '',
         title: t(h, 'editor.section.scale'),
         schema: [
+          {
+            name: 'scale_mode',
+            selector: {
+              select: {
+                mode: 'list',
+                options: [opt('global', t(h, 'editor.scale_mode.global')), opt('per_mode', t(h, 'editor.scale_mode.per_mode'))],
+              },
+            },
+          },
           {
             type: 'grid',
             name: '',
@@ -739,6 +750,82 @@ export class ArcoClimateEditor extends LitElement {
     `;
   }
 
+  /* ---------- arc limits per mode (scale_mode: per_mode) ---------- */
+
+  private _scaleData(e: EntityConfig, mode: string): Record<string, number> {
+    const own = (e.scale as Record<string, { min?: number; max?: number }> | undefined)?.[mode];
+    const c = this._config!;
+    return { min: own?.min ?? c.min ?? DEFAULTS.min, max: own?.max ?? c.max ?? DEFAULTS.max };
+  }
+
+  private _scaleChanged(i: number, mode: string, ev: FormEvent) {
+    ev.stopPropagation();
+    const cfg = this._config!;
+    const entity = cfg.entities[i];
+    const shown = this._scaleData(entity, mode);
+    const scale: Record<string, { min?: number; max?: number }> = { ...((entity.scale as Record<string, { min?: number; max?: number }>) ?? {}) };
+    const own = { ...(scale[mode] ?? {}) };
+    for (const k of ['min', 'max'] as const) {
+      const v = ev.detail.value[k];
+      if (v === shown[k]) continue;
+      const n = typeof v === 'number' ? v : Number(v);
+      if (v === undefined || v === null || v === '' || !Number.isFinite(n)) delete own[k];
+      else own[k] = n;
+    }
+    if (Object.keys(own).length) scale[mode] = own;
+    else delete scale[mode];
+    const updated: EntityConfig = { ...entity, scale: scale as EntityConfig['scale'] };
+    if (!Object.keys(scale).length) delete updated.scale;
+    const entities = [...cfg.entities];
+    entities[i] = updated;
+    this._emit({ ...cfg, entities });
+  }
+
+  private _resetScale(i: number, mode: string) {
+    const cfg = this._config!;
+    const entity = cfg.entities[i];
+    const scale = { ...((entity.scale as Record<string, unknown>) ?? {}) };
+    delete scale[mode];
+    const updated: EntityConfig = { ...entity, scale: scale as EntityConfig['scale'] };
+    if (!Object.keys(scale).length) delete updated.scale;
+    const entities = [...cfg.entities];
+    entities[i] = updated;
+    this._emit({ ...cfg, entities });
+  }
+
+  private _renderScale(e: EntityConfig, i: number, mode: string): TemplateResult | typeof nothing {
+    if (this._config?.scale_mode !== 'per_mode') return nothing;
+    const h = this.hass;
+    const own = (e.scale as Record<string, unknown> | undefined)?.[mode];
+    return html`
+      <div class="subtitle">${t(h, 'editor.mode_scale')}</div>
+      <div class="help">${t(h, 'editor.mode_scale_help')}</div>
+      <ha-form
+        .hass=${h}
+        .data=${this._scaleData(e, mode)}
+        .schema=${[
+          {
+            type: 'grid',
+            name: '',
+            schema: [
+              { name: 'min', selector: { number: { mode: 'box', step: 0.5 } } },
+              { name: 'max', selector: { number: { mode: 'box', step: 0.5 } } },
+            ],
+          },
+        ]}
+        .computeLabel=${this._computeLabel}
+        @value-changed=${(ev: FormEvent) => this._scaleChanged(i, mode, ev)}
+      ></ha-form>
+      ${own
+        ? html`<div class="row">
+            <button class="btn ghost" type="button" @click=${() => this._resetScale(i, mode)}>
+              <ha-icon icon="mdi:restore"></ha-icon>${t(h, 'editor.scale_use_global')}
+            </button>
+          </div>`
+        : nothing}
+    `;
+  }
+
   private _renderMode(e: EntityConfig, i: number, mode: string): TemplateResult {
     const h = this.hass;
     const key = `e:${i}:m:${mode}`;
@@ -764,6 +851,7 @@ export class ArcoClimateEditor extends LitElement {
         </button>
         ${open
           ? html`<div class="mbody">
+              ${this._renderScale(e, i, mode)}
               ${list === undefined
                 ? html`<button class="btn" type="button" @click=${() => this._setButtons(i, mode, (l) => l)}>
                     ${t(h, 'editor.customize')}

@@ -15,6 +15,7 @@ import {
   isFiniteNumber,
   pickActive,
   resolveConfig,
+  resolveScale,
   resolveTemperature,
   roundToStep,
   splitNumber,
@@ -203,7 +204,8 @@ export class ArcoClimate extends LitElement {
     const current = resolveTemperature(cfg, this.hass, active);
     const target = getTarget(st, active.mode, cfg.target_modes);
     const targets = target.kind === 'single' ? [target.value] : target.kind === 'range' ? [target.low, target.high] : [];
-    const arc = buildArc({ min: cfg.min, max: cfg.max, sweep: cfg.arc_angle, current, targets });
+    const scale = resolveScale(cfg, active.entityConfig, active.mode);
+    const arc = buildArc({ min: scale.min, max: scale.max, sweep: cfg.arc_angle, current, targets });
     const color = cfg.colors[active.mode] ?? cfg.colors.off;
     const num = current === undefined ? undefined : splitNumber(current, cfg.decimals);
     const buttons = buttonsFor(active.entityConfig, active.mode, cfg.target_modes);
