@@ -1,6 +1,8 @@
 # Climate Arc Card
 
-Un unico termostato circolare per **tutti** i dispositivi climate di casa. La card mostra la temperatura di un **sensore che scegli tu**, un arco con la temperatura impostata del dispositivo acceso (secondo la priorità che scegli), un morbido **glow** del colore della modalità attuale e pulsanti a pillola **personalizzabili per ogni dispositivo e per ogni modalità**. Colori, dimensioni e angoli sono tutti configurabili.
+**Un singolo** termostato per **tutti** i dispositivi climate di casa.
+La card mostra una entità alla volta in base alla lista delle priorità impostata.
+Tutte le opzioni sono configurabili tramite l'editor visuale, ed è possibile personalizzare ogni colore, dimensione e angolo.
 
 🇬🇧 [English version](README.md)
 
@@ -8,36 +10,39 @@ Un unico termostato circolare per **tutti** i dispositivi climate di casa. La ca
 
 ## Funzioni
 
-- **Più dispositivi climate, una sola card.** Li scegli nell'editor visuale e li ordini: se più dispositivi sono accesi insieme, comanda il primo della lista (fascia dell'arco, temperatura impostata, pillole, colore del glow).
-- **Sensore di temperatura fisso.** Il numero grande e il pallino bianco mostrano sempre il sensore (o l'attributo di un'entità) che scegli: non cambiano quando si attiva un altro dispositivo. Senza sensore si usa la `current_temperature` del dispositivo attivo.
-- **Arco** con minimo, massimo e ampiezza configurabili.
-  - Un pallino bianco indica la temperatura **attuale**.
+- **Più dispositivi climate, una sola card**: Li scegli nell'editor visuale e li ordini. Se più dispositivi sono accesi contemporaneamente, comanda il primo della lista.
+- **Sensore di temperatura**: Il numero centrale e il pallino bianco mostrano un sensore fisso a tua scelta, e lasciando il sensore vuoto verrà utilizzata la `current_temperature` del dispositivo attivo.
+- **Arco**:
+  - Minimo, massimo e ampiezza configurabili.
+  - Un pallino indica la temperatura **attuale**.
   - Un secondo pallino compare quando la modalità attiva ha una **temperatura impostabile**; lo spazio tra i due pallini è colorato col **colore della modalità**. Per le modalità con doppio setpoint (`heat_cool`) compaiono entrambi i pallini.
-- **Glow statico** dietro al cerchio, del colore della modalità attuale. Si spegne quando nessun dispositivo è acceso; puoi disattivarlo e scegliere dimensione e trasparenza.
-- **Temperatura grande** al centro: dimensione del font e cifre decimali (0–2); i decimali sono piccoli e puoi metterli **in alto** (apice) o **in basso**.
-- **Tutto personalizzabile in colore *e* trasparenza** (`#RRGGBB` / `#RRGGBBAA`): sfondo della card, cerchio, arco, i due pallini, testo della temperatura, pulsanti, testo e icone dei pulsanti, più il colore di ogni modalità. I valori predefiniti sono quelli del design di riferimento e un pulsante li ripristina (singolarmente o tutti insieme).
-- **Ridimensionabile.** La card riempie lo spazio che la dashboard le assegna (masonry, vista a sezioni con righe personalizzate, pannello…): il cerchio è sempre il più grande possibile e centrato. Opzioni facoltative `max_size` e `padding`.
-- **Pillole in basso, diverse per ogni modalità di ogni dispositivo:**
-  - `+` / `−` per la temperatura impostata (con debounce, rispettano passo / min / max dell'entità),
-  - oppure pillole libere: icona a scelta, stato di un'entità o attributo (+ unità, + testo), con azione al **tocco** e al **tocco prolungato**.
-  - **Stile:** di default i quattro angoli sono completamente tondi (100 %), ognuno personalizzabile. Larghezza, altezza, font, icone e spazio tra le pillole sono configurabili per tutte, e ogni pillola può avere i suoi valori e i suoi colori.
+- **Temperatura centrale**: Personalizza dimensione del font e cifre decimali (i decimali sono piccoli e puoi metterli **in alto** o **in basso**).
+- **Bottoni in basso**: Personalizzabili per ogni entità e modalità HVAC.
+  - di default `+` / `−` per la temperatura impostata (rispettano passo / min / max dell'entità),
+  - oppure bottoni completamente personalizzati: scegli liberamente icona, stato di un'entità o attributo (+ unità, + testo), con azione al **tocco** e al **tocco prolungato**.
+  - **Stile**: Cambia il raggio di ogni angolo individualmente. Larghezza, altezza, font, icone e spazio tra i bottoni sono configurabili.
+- **Glow**: Un glow porsonalizzabile dietro al termostato, del colore della modalità attuale. Si spegne quando nessun dispositivo è acceso. Puoi disattivarlo e scegliere dimensione e trasparenza.
+- **Tutto personalizzabile in colore *e* trasparenza**: Cambia liberamente i colori delle modalità, lo sfondo della card, arco, i due pallini, testo della temperatura, pulsanti, testo e icone dei pulsanti.
+- **Ridimensionabile.** La card riempie lo spazio che la dashboard le assegna (masonry, vista a sezioni con righe personalizzate, pannello…): il termostato è sempre il più grande possibile e centrato. Opzioni facoltative `max_size` e `padding`.
 - Toccando la temperatura si apre la finestra *more-info* del dispositivo attivo.
+- **Lingua**: L'editor visuale è disponibile in Italiano e Inglese.
 
 ## Installazione
 
-### HACS
+### Marketplace
 
-1. HACS → ⋮ → **Repository personalizzati** → aggiungi `https://github.com/Alessi-io/climate-arc-card`, categoria **Dashboard** (Lovelace).
-2. Installa **Climate Arc Card** e ricarica il browser.
+1. Marketplace → ⋮ → **Repository personalizzati** → aggiungi `https://github.com/Alessi-io/climate-arc-card`, categoria **Dashboard**.
+2. Installa **Climate Arc Card**, e ricarica il browser.
 
 ### Manuale
 
-1. Scarica `climate-arc-card.js` dall'ultima release in `/config/www/`.
-2. Impostazioni → Dashboard → ⋮ → **Risorse** → aggiungi `/local/climate-arc-card.js` come **modulo JavaScript**.
+1. Scarica `climate-arc-card.js` dall'ultima release, e mettilo nel tuo `/config/www/`.
+2. Impostazioni → Plance → ⋮ → **Risorse** → aggiungi `/local/climate-arc-card.js` come **modulo JavaScript**.
 
 ## Configurazione
 
-Tutto si imposta dall'editor visuale (aggiungi la card → *Climate Arc Card*). Esempio YAML, opzioni e variabili di tema sono nel [README inglese](README.md#configuration).
+Tutto è impostabile tramite l'editor visuale.
+Esempio YAML, opzioni e variabili sono nel [README inglese](README.md#configuration).
 
 Punti chiave:
 

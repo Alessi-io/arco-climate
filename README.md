@@ -13,17 +13,17 @@ All settings are configurable inside the visual editor, and you can change every
 ## Features
 
 - **Multiple climate entities, one card**: Pick them in the visual editor and order them. When more than one is on, the order of the list set wich one is displayed.
-- **Ambient termperature sensor**: The big number and the white dot show a sensor of your choice. Without a sensor the active climate entity's own `current_temperature` is used.
+- **Ambient termperature sensor**: The big number and the white dot show a fixed sensor of your choice. Without a sensor the active climate entity's own `current_temperature` is used.
 - **Arc gauge**:
   - Configurable min / max and opening angle.
   - A dot marks the **current** temperature.
   - A second dot appears when the active mode has a **setpoint**; the arc between the two dots is filled with the **color of the mode**. Dual-setpoint modes (`heat_cool`) show both setpoints.
-- **Temperature**: Big number in the middle. You can change the font size and number of decimals (decimals are small and can sit on **top** or **bottom**).
-- **Custom buttons**: You can set different buttons *per device* and *per HVAC mode*.
+- **Temperature text**: Big number in the middle. You can change the font size and number of decimals (decimals are small and can sit on **top** or **bottom**).
+- **Custom buttons** (pills): You can set different buttons *per device* and *per HVAC mode*.
   - dafault `setpoint −` / `setpoint +` that respects the entity's step / min / max),
   - or fully custom buttons: choose any icon, optional entity state / attribute (+ unit, + text), with **tap** and **hold** actions.
-  - **Style**: Change each corner radius independently. Width, height, font size, icon size and gap are configurable.
-- **Glow**: A customizable glow behind the card, that shine in the color of the current mode. It is off when no device is on.
+  - **Style**: Change each corner radius individually. Width, height, font size, icon size and gap are configurable.
+- **Glow**: A customizable glow behind the card, that shine in the color of the current mode. It is off when no device is on. Can be turned off.
 - **Everything is customizable in color *and* transparency**: Freely change the colors of entities modes, card background, arc, temperature dots, temperature text, buttons, button text and icons.
 - **Resizable**: The card fills whatever space the dashboard gives it (masonry, sections view with custom rows, panel…): the circle is always as large as fits and centered. Optional `max_size` and `padding`.
 - Tap the temperature to open the *more-info* dialog of the active device.
