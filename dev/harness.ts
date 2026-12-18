@@ -114,6 +114,7 @@ let states: Record<string, HassEntity> = {
   'climate.bagno': mk('climate.bagno', 'off', { friendly_name: 'Bagno', current_temperature: 19.3, temperature: 23, hvac_modes: ['off', 'heat'], min_temp: 16, max_temp: 30 }),
   'sensor.temp_casa': mk('sensor.temp_casa', '20.4', { unit_of_measurement: '°C', friendly_name: 'Temperatura casa', device_class: 'temperature' }),
   'sensor.umidita': mk('sensor.umidita', '69', { unit_of_measurement: '%', friendly_name: 'Umidità' }),
+  'sensor.umidita_off': mk('sensor.umidita_off', '61', { unit_of_measurement: '%', friendly_name: 'Umidità' }),
   'sensor.vetro': mk('sensor.vetro', '30', { friendly_name: 'Vetro' }),
   'light.lampada': mk('light.lampada', 'off', { friendly_name: 'Lampada' }),
   'sensor.batteria': mk('sensor.batteria', '5', { unit_of_measurement: '%', friendly_name: 'Batteria', device_class: 'battery' }),
@@ -229,14 +230,14 @@ if (params === 'photo') {
   const items: CardConfig[] = single
     ? [heat]
     : [
-        mkCfg('climate.g_cool', { min: 22, max: 28 }, { cool: std }),
+        mkCfg('climate.g_cool', { min: 22, max: 28, decimals_position: 'bottom' }, { cool: std }),
         mkCfg('climate.g_dry', { arc_angle: 270 }, {
           dry: [iconBtn('mdi:water-percent', 'sensor.umidita', { unit: '%', width: 90 })],
         }),
         mkCfg('climate.g_hc', { min: 16, max: 25, decimals: 0 }, { heat_cool: std }),
         mkCfg('climate.g_off', { min: 16, max: 22, arc_angle: 210 }, {
           off: [
-            iconBtn('mdi:water-percent', 'sensor.umidita', { unit: '%' }),
+            iconBtn('mdi:water-percent', 'sensor.umidita_off', { unit: '%' }),
             iconBtn('mdi:battery', 'sensor.batteria', { unit: '%' }),
             { type: 'custom', icon: 'mdi:window-open-variant', icon_size: 23 },
           ],
