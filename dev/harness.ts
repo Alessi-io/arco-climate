@@ -116,7 +116,7 @@ let states: Record<string, HassEntity> = {
   'sensor.umidita': mk('sensor.umidita', '69', { unit_of_measurement: '%', friendly_name: 'Umidità' }),
   'sensor.vetro': mk('sensor.vetro', '30', { friendly_name: 'Vetro' }),
   'light.lampada': mk('light.lampada', 'off', { friendly_name: 'Lampada' }),
-  'sensor.consumo': mk('sensor.consumo', '3', { unit_of_measurement: 'kW', friendly_name: 'Potenza' }),
+  'sensor.batteria': mk('sensor.batteria', '5', { unit_of_measurement: '%', friendly_name: 'Batteria', device_class: 'battery' }),
   // gallery (README screenshots)
   'climate.g_heat': mk('climate.g_heat', 'heat', { friendly_name: 'Heat', current_temperature: 18.2, temperature: 20.5, hvac_modes: ['off', 'heat'], hvac_action: 'heating', min_temp: 16, max_temp: 22 }),
   'climate.g_cool': mk('climate.g_cool', 'cool', { friendly_name: 'Cool', current_temperature: 25.3, temperature: 23, hvac_modes: ['off', 'cool'], hvac_action: 'cooling', min_temp: 22, max_temp: 28 }),
@@ -221,28 +221,28 @@ if (params === 'photo') {
   document.body.style.cssText = single
     ? 'margin:0;background:#191a22;--primary-text-color:#fff;--card-background-color:#191a22;width:500px;height:480px;display:flex;align-items:center;justify-content:center'
     : 'margin:0;background:#191a22;--primary-text-color:#fff;--card-background-color:#191a22;width:1920px;height:480px;display:flex;align-items:center;justify-content:space-around';
-  // standard −/+ pills: width 80, icon 24, text 17, inner corners 35 %
-  const sty = { width: 80, icon_size: 24, font_size: 17 };
+  // standard −/+ pills: width 70, icon 24, text 17, inner corners 35 %
+  const sty = { width: 70, icon_size: 24, font_size: 17 };
   const std = [
     { type: 'setpoint_down', ...sty, radius: { top_right: 35, bottom_right: 35 } },
     { type: 'setpoint_up', ...sty, radius: { top_left: 35, bottom_left: 35 } },
   ];
   const mkCfg = (entity: string, extra: Record<string, unknown>, modes: Record<string, unknown> = {}): CardConfig =>
-    ({ type: 'custom:arco-climate', glow_size: 56, glow_opacity: 80, entities: [{ entity, modes: modes as never }], ...extra }) as CardConfig;
+    ({ type: 'custom:arco-climate', glow_size: 56, glow_opacity: 90, entities: [{ entity, modes: modes as never }], ...extra }) as CardConfig;
   const heat = mkCfg('climate.g_heat', { min: 16, max: 22, arc_angle: 235 }, { heat: std });
   const items: CardConfig[] = single
     ? [heat]
     : [
         mkCfg('climate.g_cool', { min: 22, max: 28, arc_angle: 235 }, { cool: std }),
         mkCfg('climate.g_dry', { arc_angle: 270 }, {
-          dry: [iconBtn('mdi:water-percent', 'sensor.umidita', { unit: '%', width: 80, icon_size: 24, font_size: 17 })],
+          dry: [iconBtn('mdi:water-percent', 'sensor.umidita', { unit: '%', width: 90, icon_size: 24, font_size: 17 })],
         }),
         mkCfg('climate.g_hc', { min: 16, max: 25, arc_angle: 235, decimals: 0 }, { heat_cool: std }),
         mkCfg('climate.g_off', { min: 16, max: 22, arc_angle: 210 }, {
           off: [
             iconBtn('mdi:water-percent', 'sensor.umidita', { unit: '%', icon_size: 24, font_size: 17, radius: { top_right: 35, bottom_right: 35 } }),
-            iconBtn('mdi:flash', 'sensor.consumo', { unit: ' kW', icon_size: 23, font_size: 17, radius: 35 }),
-            { type: 'custom', icon: 'mdi:window-open-variant', icon_size: 24, radius: { top_left: 35, bottom_left: 35 } },
+            iconBtn('mdi:battery', 'sensor.batteria', { unit: '%', icon_size: 24, font_size: 17, radius: 35 }),
+            { type: 'custom', icon: 'mdi:window-open-variant', icon_size: 23, radius: { top_left: 35, bottom_left: 35 } },
           ],
         }),
       ];
