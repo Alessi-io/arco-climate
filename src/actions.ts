@@ -39,12 +39,11 @@ export function handleAction(
     case 'url':
       if (action.url_path) window.open(action.url_path, '_blank', 'noopener');
       break;
-    case 'perform-action':
-    case 'call-service': {
-      const name = action.perform_action ?? action.service;
+    case 'perform-action': {
+      const name = action.perform_action;
       if (!name || !name.includes('.')) break;
       const [domain, service] = name.split('.', 2);
-      hass.callService(domain, service, action.data ?? action.service_data ?? {}, action.target);
+      hass.callService(domain, service, action.data ?? {}, action.target);
       break;
     }
   }

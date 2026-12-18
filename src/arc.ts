@@ -3,14 +3,12 @@
  * the whole square. Angles are in degrees, 0° = top, clockwise positive.
  * Proportions measured on the reference photo (disc Ø280 → arc r=110.7, stroke 17.5, dot Ø11).
  */
-export const VIEWBOX = 100;
-export const CX = 50;
-export const CY = 50;
+const CX = 50;
+const CY = 50;
 export const R = 39.55;
-export const STROKE = 6.25;
 export const DOT_R = 2.0;
 
-export interface Pt {
+interface Pt {
   x: number;
   y: number;
 }
@@ -23,7 +21,7 @@ export function polar(deg: number, r: number = R): Pt {
 }
 
 /** SVG path of an arc between two angles (clockwise when end > start). */
-export function arcPath(startDeg: number, endDeg: number, r: number = R): string {
+function arcPath(startDeg: number, endDeg: number, r: number = R): string {
   const s = polar(startDeg, r);
   const e = polar(endDeg, r);
   const large = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
@@ -36,7 +34,7 @@ export function valueToDeg(value: number, min: number, max: number, sweep: numbe
   return -sweep / 2 + frac * sweep;
 }
 
-export interface ArcModel {
+interface ArcModel {
   track: string;
   /** Colored band between two values, if any. */
   fill?: string;
@@ -46,7 +44,7 @@ export interface ArcModel {
   targets: Pt[];
 }
 
-export interface ArcInput {
+interface ArcInput {
   min: number;
   max: number;
   sweep: number;

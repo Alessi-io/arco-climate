@@ -63,7 +63,7 @@ async function loadHaComponents() {
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 
 /** Cleans what ha-form returns and drops keys that don't apply to the type. */
-export function sanitizeButton(v: Record<string, any>): ButtonConfig {
+function sanitizeButton(v: Record<string, any>): ButtonConfig {
   const out: Record<string, any> = {};
   for (const [k, val] of Object.entries(v)) {
     if (val === undefined || val === null || val === '') continue;

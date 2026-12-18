@@ -10,7 +10,7 @@ import { LitElement, css, html } from 'lit';
 
 import { parseColor, toHex } from './appearance';
 
-export class ArcoClimateColorField extends LitElement {
+class ArcoClimateColorField extends LitElement {
   static properties = {
     label: { type: String },
     /** Effective color (`#rrggbb[aa]`, or any CSS color written by hand in YAML). */

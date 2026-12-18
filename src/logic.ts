@@ -59,7 +59,7 @@ export function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
 }
 
-export function decimalsOf(step: number): number {
+function decimalsOf(step: number): number {
   const s = String(step);
   if (s.includes('e-')) return Number(s.split('e-')[1]);
   return s.split('.')[1]?.length ?? 0;
@@ -220,7 +220,7 @@ export function pickActive(cfg: ResolvedConfig, hass: HomeAssistant | undefined)
 /* temperatures                                                        */
 /* ------------------------------------------------------------------ */
 
-export function currentTemperature(stateObj: HassEntity | undefined): number | undefined {
+function currentTemperature(stateObj: HassEntity | undefined): number | undefined {
   const v = toNumber(stateObj?.attributes?.current_temperature);
   return Number.isFinite(v) ? v : undefined;
 }
