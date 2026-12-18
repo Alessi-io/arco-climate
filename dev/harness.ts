@@ -4,7 +4,7 @@
  *
  *   npm run harness && open dev/index.html          (add #photo, #editor, #heatcool)
  *
- * Playwright drives it through `window.__h` (see test/visual.mjs).
+ * Playwright drives it through `window.__h`.
  */
 import '@fontsource/roboto/latin-400.css';
 import '@fontsource/roboto/latin-500.css';

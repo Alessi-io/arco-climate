@@ -1,7 +1,7 @@
 /** Shared types for Arco Climate. */
 
 export const HVAC_MODES = ['off', 'heat', 'cool', 'heat_cool', 'auto', 'dry', 'fan_only'] as const;
-export type HvacMode = (typeof HVAC_MODES)[number];
+type HvacMode = (typeof HVAC_MODES)[number];
 
 /** Modes whose setpoint is meaningful by default (overridable with `target_modes`). */
 export const DEFAULT_TARGET_MODES: HvacMode[] = ['heat', 'cool', 'auto', 'heat_cool'];
@@ -43,20 +43,17 @@ export interface HomeAssistant {
 /* ---------- Card configuration ---------- */
 
 export interface ActionConfig {
-  action: 'none' | 'toggle' | 'more-info' | 'navigate' | 'url' | 'perform-action' | 'call-service';
+  action: 'none' | 'toggle' | 'more-info' | 'navigate' | 'url' | 'perform-action';
   entity?: string;
   navigation_path?: string;
   url_path?: string;
-  /** `domain.service` (new name) */
+  /** `domain.service` */
   perform_action?: string;
-  /** `domain.service` (legacy name) */
-  service?: string;
   data?: Record<string, unknown>;
-  service_data?: Record<string, unknown>;
   target?: Record<string, unknown>;
 }
 
-export type ColorValue = string | number[];
+type ColorValue = string | number[];
 
 /** Corner radii in percent: 100 = fully round (half of the shorter side), 0 = square. */
 export interface RadiusConfig {
@@ -135,7 +132,6 @@ export interface CardConfig {
   font_size?: number;
   decimals?: number;
   decimals_position?: 'top' | 'bottom';
-  active_when?: 'mode' | 'action';
   target_modes?: HvacMode[];
 
   /** Colored glow behind the circle (same color as the current mode). */
@@ -185,7 +181,6 @@ export interface ResolvedConfig {
   font_size: number;
   decimals: 0 | 1 | 2;
   decimals_position: 'top' | 'bottom';
-  active_when: 'mode' | 'action';
   target_modes: string[];
   glow: { enabled: boolean; size: number; opacity: number };
   max_size: number;

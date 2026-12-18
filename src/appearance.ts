@@ -52,8 +52,8 @@ export const THEME_VAR: Record<ComponentColor, string> = {
   button_text: 'pill-text',
 };
 
-export const RADIUS_KEYS = ['top_left', 'top_right', 'bottom_right', 'bottom_left'] as const;
-export type RadiusKey = (typeof RADIUS_KEYS)[number];
+const RADIUS_KEYS = ['top_left', 'top_right', 'bottom_right', 'bottom_left'] as const;
+type RadiusKey = (typeof RADIUS_KEYS)[number];
 
 export const DEFAULT_BUTTON: ButtonDefaults = {
   width: 64,
@@ -66,14 +66,14 @@ export const DEFAULT_BUTTON: ButtonDefaults = {
 };
 
 /** Icon size of the − / + pills (they keep the larger icon unless the card sets `button_icon_size`). */
-export const STEP_ICON_SIZE = 29;
+const STEP_ICON_SIZE = 29;
 /** Corner radius (%) of the corners where two neighbouring pills touch. */
-export const ADJACENT_RADIUS = 35;
+const ADJACENT_RADIUS = 35;
 
 export const DEFAULT_GLOW = { enabled: true, size: 56, opacity: 80 } as const;
 
 /** Reference width the px values refer to. */
-export const REF_SIZE = 300;
+const REF_SIZE = 300;
 
 /** px (for a 300 px card) → container-query width unit, so it scales with the card. */
 export function cqw(px: number): string {
@@ -107,7 +107,7 @@ const nonNegative = (v: unknown, fallback: number) => {
 /* colors                                                              */
 /* ------------------------------------------------------------------ */
 
-export interface Rgba {
+interface Rgba {
   r: number;
   g: number;
   b: number;
@@ -192,7 +192,7 @@ export function expandRadius(raw: unknown): Partial<Record<RadiusKey, number>> {
   return out;
 }
 
-export function resolveRadius(raw: unknown, base: Required<RadiusConfig>): Required<RadiusConfig> {
+function resolveRadius(raw: unknown, base: Required<RadiusConfig>): Required<RadiusConfig> {
   return { ...base, ...expandRadius(raw) };
 }
 
@@ -238,7 +238,7 @@ export function pillBase(base: ButtonDefaults, ctx: PillContext | undefined): Bu
   return { ...base, radius, icon_size };
 }
 
-export interface ResolvedPill {
+interface ResolvedPill {
   width: number;
   height: number;
   font_size: number;
@@ -273,7 +273,7 @@ export function resolvePillStyle(rawBase: ButtonDefaults, p: PillStyle | undefin
 /* editor <-> config mapping of the pill style fields                  */
 /* ------------------------------------------------------------------ */
 
-export type StyleForm = Record<string, number>;
+type StyleForm = Record<string, number>;
 const NUM_FIELDS = ['width', 'height', 'font_size', 'icon_size'] as const;
 
 /**

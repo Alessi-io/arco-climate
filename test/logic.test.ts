@@ -10,6 +10,7 @@ import {
   resolveScale,
   resolveTemperature,
   modesFor,
+  isActive,
   pickActive,
   resolveConfig,
   roundToStep,
@@ -29,8 +30,8 @@ const hassOf = (...list: HassEntity[]): HomeAssistant =>
 
 test('resolveConfig: defaults and validation', () => {
   const c = resolveConfig({ type: 'x', entities: ['climate.a', { entity: 'climate.b' }] });
-  assert.equal(c.min, 10);
-  assert.equal(c.max, 35);
+  assert.equal(c.min, 16);
+  assert.equal(c.max, 28);
   assert.equal(c.arc_angle, 235);
   assert.equal(c.decimals, 1);
   assert.equal(c.decimals_position, 'top');
@@ -54,7 +55,7 @@ test('resolveConfig: clamps decimals and arc angle', () => {
 
 test('resolveConfig: new defaults match the reference photos', () => {
   const c = resolveConfig({ type: 'x' });
-  assert.equal(c.colors.heat, '#e86243');
+  assert.equal(c.colors.heat, '#E86243');
   assert.equal(c.font_size, 87);
   assert.deepEqual(c.glow, { enabled: true, size: 56, opacity: 80 });
   assert.equal(c.max_size, 0);
@@ -157,8 +158,8 @@ test('glowVisible: only while the entity driving the card is on', () => {
   assert.equal(glowVisible(resolveConfig({ type: 'x', entities, glow_opacity: 0 }), pickActive(cfg, on)), false);
 });
 
-test('glowVisible: with active_when=action an idle thermostat has no glow', () => {
-  const cfg = resolveConfig({ type: 'x', entities: ['climate.a'], active_when: 'action' });
+test('glowVisible: an idle thermostat (hvac_action) has no glow', () => {
+  const cfg = resolveConfig({ type: 'x', entities: ['climate.a'] });
   const idle = hassOf(ent('climate.a', 'heat', { hvac_action: 'idle' }));
   const heating = hassOf(ent('climate.a', 'heat', { hvac_action: 'heating' }));
   assert.equal(glowVisible(cfg, pickActive(cfg, idle)), false);
@@ -189,8 +190,8 @@ test('pickActive: nothing on → first available entity, mode off', () => {
   assert.equal(a.mode, 'off');
 });
 
-test('pickActive: active_when=action ignores idle devices', () => {
-  const cfg = resolveConfig({ type: 'x', active_when: 'action', entities: ['climate.a', 'climate.b'] });
+test('pickActive: idle devices (hvac_action) are skipped', () => {
+  const cfg = resolveConfig({ type: 'x', entities: ['climate.a', 'climate.b'] });
   const hass = hassOf(
     ent('climate.a', 'heat', { hvac_action: 'idle' }),
     ent('climate.b', 'cool', { hvac_action: 'cooling' }),
@@ -198,8 +199,8 @@ test('pickActive: active_when=action ignores idle devices', () => {
   assert.equal(pickActive(cfg, hass)!.entityConfig.entity, 'climate.b');
 });
 
-test('pickActive: active_when=action falls back to a mode-on idle device', () => {
-  const cfg = resolveConfig({ type: 'x', active_when: 'action', entities: ['climate.a', 'climate.b'] });
+test('pickActive: falls back to a mode-on idle device', () => {
+  const cfg = resolveConfig({ type: 'x', entities: ['climate.a', 'climate.b'] });
   const hass = hassOf(ent('climate.a', 'off'), ent('climate.b', 'heat', { hvac_action: 'idle' }));
   assert.equal(pickActive(cfg, hass)!.entityConfig.entity, 'climate.b');
 });
@@ -287,4 +288,13 @@ test('resolveScale: per_mode uses the entity/mode limits, with fallbacks', () =>
   assert.deepEqual(resolveScale(cfg, cfg.entities[0], 'auto'), { min: 10, max: 30 }); // mode without limits
   assert.deepEqual(resolveScale(cfg, cfg.entities[1], 'heat'), { min: 10, max: 30 }); // other entity
   assert.deepEqual(resolveScale(cfg, undefined, 'heat'), { min: 10, max: 30 });
+});
+
+test('isActive: no hvac_action → on whenever the mode is not off; the old `active_when` key is ignored', () => {
+  assert.equal(isActive(ent('climate.a', 'heat')), true);
+  assert.equal(isActive(ent('climate.a', 'off')), false);
+  assert.equal(isActive(ent('climate.a', 'heat', { hvac_action: 'heating' })), true);
+  assert.equal(isActive(ent('climate.a', 'heat', { hvac_action: 'idle' })), false);
+  const cfg = resolveConfig({ type: 'x', entities: ['climate.a'], active_when: 'mode' } as any);
+  assert.equal(glowVisible(cfg, pickActive(cfg, hassOf(ent('climate.a', 'heat', { hvac_action: 'idle' })))), false);
 });

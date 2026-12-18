@@ -58,7 +58,6 @@ arc_angle: 235               # sweep of the arc in degrees (180–320)
 font_size: 87                # big number; scales together with the card
 decimals: 1                  # 0, 1 or 2
 decimals_position: top       # top | bottom
-active_when: mode            # mode: "on" = mode is not off · action: "on" = hvac_action is heating/cooling/…
 target_modes: [heat, cool, auto, heat_cool]   # modes that show the setpoint dot
 glow: true                   # colored glow behind the circle
 glow_size: 56                # blur, px for a 300 px wide card
@@ -123,13 +122,12 @@ entities:                    # order = priority
 | `entities` | – | List of climate entities, **in priority order**. Each item: `entity` and optional `modes`. |
 | `temperature_entity` | – | Entity whose temperature is shown by the big number and the white dot (`sensor`, `climate`, `weather`, `input_number`…). Empty = the active climate entity's `current_temperature`. |
 | `temperature_attribute` | – | Attribute to read instead of the state (`current_temperature` for climate, `temperature` for weather). |
-| `min`, `max` | `10`, `35` | Ends of the temperature scale (with `scale_mode: per_mode`, the default for modes without their own limits). |
+| `min`, `max` | `16`, `28` | Ends of the temperature scale (with `scale_mode: per_mode`, the default for modes without their own limits). |
 | `scale_mode` | `global` | `global`: one min / max for the whole card. `per_mode`: every mode of every entity can have its own limits, set in `entities[].scale.<mode>.min` / `.max` (a missing value falls back to the card-level one). |
 | `arc_angle` | `235` | Opening of the gauge in degrees. |
 | `font_size` | `87` | Size of the main number (px for a 300 px wide card; the whole card scales). |
 | `decimals` | `1` | Decimal digits shown (0–2). |
 | `decimals_position` | `top` | `top` or `bottom`. |
-| `active_when` | `mode` | How a device counts as "on" (see above). Also decides when the glow is shown. |
 | `target_modes` | `heat, cool, auto, heat_cool` | Modes that display the setpoint dot and the band. In every other mode except `off` (no setpoint) the whole arc is drawn in the mode color; `off` shows the plain track. Add `dry` / `fan_only` if your device uses a setpoint there. |
 | `glow` | `true` | Show the colored glow behind the circle. |
 | `glow_size` | `56` | Blur radius of the glow (px for a 300 px wide card). |
@@ -141,6 +139,8 @@ entities:                    # order = priority
 | `button_gap` | `6` | Space between pills. |
 | `button_radius` | `100` / `35` | Corner radius in % (100 = fully round = half of the shorter side). By default the outer corners are `100` and the corners where two neighbouring pills touch are `35`; a lone pill is fully round. A number applies to all corners, or give `top_left`, `top_right`, `bottom_right`, `bottom_left` separately; whatever you set wins over the default. |
 | `colors` | built-in | Colors as `#RRGGBB` or `#RRGGBBAA` (the last two digits are the opacity). **Components:** `background` (card, default transparent), `disc`, `track`, `dot`, `target_dot`, `text`, `button`, `button_text`. **Modes** (arc band + glow): `heat`, `cool`, `heat_cool`, `auto`, `dry`, `fan_only`. Remove a key to get its default back (the editor has restore buttons). |
+
+A device counts as "on" when its mode is not `off` and, if it reports `hvac_action`, it is really working (not `idle`). The card shows the first "on" entity of the list (if none is, the first one whose mode is not `off`), and the glow is shown only while that entity is "on".
 
 `modes.<hvac_mode>` is a list of pills. A mode that is **not listed** gets the default (`−` / `+` for modes in `target_modes`, nothing otherwise). An **empty list** `[]` means "no pills".
 

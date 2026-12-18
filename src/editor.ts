@@ -42,7 +42,6 @@ const NUMBER_KEYS = ['min', 'max', 'arc_angle', 'font_size', 'decimals', 'max_si
 const SIMPLE_KEYS = [
   ...NUMBER_KEYS,
   'decimals_position',
-  'active_when',
   'target_modes',
   'glow',
   'scale_mode',
@@ -64,7 +63,7 @@ async function loadHaComponents() {
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 
 /** Cleans what ha-form returns and drops keys that don't apply to the type. */
-export function sanitizeButton(v: Record<string, any>): ButtonConfig {
+function sanitizeButton(v: Record<string, any>): ButtonConfig {
   const out: Record<string, any> = {};
   for (const [k, val] of Object.entries(v)) {
     if (val === undefined || val === null || val === '') continue;
@@ -191,7 +190,6 @@ export class ArcoClimateEditor extends LitElement {
       font_size: c.font_size ?? DEFAULTS.font_size,
       decimals: String(c.decimals ?? DEFAULTS.decimals),
       decimals_position: c.decimals_position ?? DEFAULTS.decimals_position,
-      active_when: c.active_when ?? DEFAULTS.active_when,
       target_modes: c.target_modes ?? DEFAULT_TARGET_MODES,
       max_size: c.max_size ?? 0,
       padding: c.padding ?? 0,
@@ -282,15 +280,6 @@ export class ArcoClimateEditor extends LitElement {
         name: '',
         title: t(h, 'editor.section.behavior'),
         schema: [
-          {
-            name: 'active_when',
-            selector: {
-              select: {
-                mode: 'list',
-                options: [opt('mode', t(h, 'editor.active_when.mode')), opt('action', t(h, 'editor.active_when.action'))],
-              },
-            },
-          },
           {
             name: 'target_modes',
             selector: {

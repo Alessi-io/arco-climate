@@ -1,5 +1,5 @@
 // Build script: `npm run build` (production), `--watch`, `--dev` (unminified, inline sourcemap),
-// `--harness` (dev preview bundle used by dev/index.html and the visual tests).
+// `--harness` (dev preview bundle used by dev/index.html).
 import { build, context } from 'esbuild';
 import { readFileSync } from 'node:fs';
 

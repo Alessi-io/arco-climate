@@ -48,7 +48,7 @@ Punti chiave:
 
 - `entities`: elenco in **ordine di priorità**; ogni elemento ha `entity` e, opzionalmente, `modes`.
 - `modes.<modalità>`: elenco di pillole. Una modalità **non elencata** usa i predefiniti (`−` / `+` per le modalità in `target_modes`, niente altrimenti); una lista **vuota** `[]` significa "nessuna pillola".
-- `active_when: mode` considera "acceso" un dispositivo la cui modalità non è `off`; `active_when: action` solo se sta davvero scaldando/raffreddando (`hvac_action`).
+- Un dispositivo è considerato "acceso" se la sua modalità non è `off` e, quando espone `hvac_action`, sta davvero scaldando/raffreddando (non `idle`). Vale per la scelta dell'entità mostrata (la prima acceso nell'elenco; se nessuno lo è, la prima con modalità diversa da `off`) e per il glow.
 - `target_modes`: modalità in cui compaiono secondo pallino e fascia colorata (predefinito: `heat`, `cool`, `auto`, `heat_cool`). Nelle altre modalità senza setpoint, escluso `off`, l'intero arco è colorato con il colore della modalità; in `off` resta la sola traccia.
 - `temperature_entity` (+ `temperature_attribute`): sensore fisso per numero grande e pallino bianco.
 - `glow`, `glow_size`, `glow_opacity`: alone colorato dietro al cerchio (acceso/spento, sfocatura in px, opacità 0–100).
