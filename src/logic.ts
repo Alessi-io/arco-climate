@@ -29,7 +29,6 @@ export const DEFAULTS = {
   font_size: 87,
   decimals: 1,
   decimals_position: 'top',
-  active_when: 'mode',
 } as const;
 
 export const DEFAULT_COLORS: Record<string, string> = {
@@ -149,7 +148,6 @@ export function resolveConfig(raw: CardConfig | undefined | null): ResolvedConfi
     font_size: isFiniteNumber(fs) && fs > 0 ? fs : DEFAULTS.font_size,
     decimals: (isFiniteNumber(dec) ? clamp(Math.round(dec), 0, 2) : DEFAULTS.decimals) as 0 | 1 | 2,
     decimals_position: raw.decimals_position === 'bottom' ? 'bottom' : DEFAULTS.decimals_position,
-    active_when: raw.active_when === 'action' ? 'action' : DEFAULTS.active_when,
     target_modes: Array.isArray(raw.target_modes) ? raw.target_modes.map(String) : [...DEFAULT_TARGET_MODES],
     glow: {
       enabled: raw.glow === undefined ? DEFAULT_GLOW.enabled : raw.glow !== false && String(raw.glow) !== 'false',
@@ -179,19 +177,22 @@ export interface ActiveInfo {
 const UNAVAILABLE = ['unavailable', 'unknown'];
 const IDLE_ACTIONS = ['idle', 'off'];
 
-export function isActive(stateObj: HassEntity | undefined, activeWhen: 'mode' | 'action'): boolean {
+/**
+ * A device is "on" when its mode is not off and it is actually working
+ * (`hvac_action` is not idle / off). Devices without `hvac_action` count as on
+ * whenever their mode is not off.
+ */
+export function isActive(stateObj: HassEntity | undefined): boolean {
   if (!stateObj || UNAVAILABLE.includes(stateObj.state) || stateObj.state === 'off') return false;
-  if (activeWhen === 'action') {
-    const action = stateObj.attributes?.hvac_action;
-    if (typeof action === 'string') return !IDLE_ACTIONS.includes(action);
-  }
+  const action = stateObj.attributes?.hvac_action;
+  if (typeof action === 'string') return !IDLE_ACTIONS.includes(action);
   return true;
 }
 
 /**
  * Picks which climate entity drives the card.
  * 1. the first (by priority) that is active;
- * 2. else, with `active_when: action`, the first one whose mode is on (idle);
+ * 2. else the first one whose mode is on (idle);
  * 3. else the first one that is available;
  * 4. else the first one.
  */
@@ -203,8 +204,8 @@ export function pickActive(cfg: ResolvedConfig, hass: HomeAssistant | undefined)
     stateObj: hass?.states?.[entityConfig.entity],
   }));
 
-  let chosen = items.find((i) => isActive(i.stateObj, cfg.active_when));
-  if (!chosen && cfg.active_when === 'action') {
+  let chosen = items.find((i) => isActive(i.stateObj));
+  if (!chosen) {
     chosen = items.find((i) => i.stateObj && !UNAVAILABLE.includes(i.stateObj.state) && i.stateObj.state !== 'off');
   }
   if (!chosen) chosen = items.find((i) => i.stateObj && !UNAVAILABLE.includes(i.stateObj.state));
@@ -260,7 +261,7 @@ export function resolveTemperature(
 
 /** The glow shows only while the entity driving the card is really on. */
 export function glowVisible(cfg: ResolvedConfig, active: ActiveInfo | undefined): boolean {
-  return cfg.glow.enabled && cfg.glow.opacity > 0 && !!active && isActive(active.stateObj, cfg.active_when);
+  return cfg.glow.enabled && cfg.glow.opacity > 0 && !!active && isActive(active.stateObj);
 }
 
 export function getTarget(stateObj: HassEntity | undefined, mode: string, targetModes: string[]): Target {

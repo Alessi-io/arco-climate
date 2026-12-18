@@ -135,7 +135,6 @@ export interface CardConfig {
   font_size?: number;
   decimals?: number;
   decimals_position?: 'top' | 'bottom';
-  active_when?: 'mode' | 'action';
   target_modes?: HvacMode[];
 
   /** Colored glow behind the circle (same color as the current mode). */
@@ -185,7 +184,6 @@ export interface ResolvedConfig {
   font_size: number;
   decimals: 0 | 1 | 2;
   decimals_position: 'top' | 'bottom';
-  active_when: 'mode' | 'action';
   target_modes: string[];
   glow: { enabled: boolean; size: number; opacity: number };
   max_size: number;
