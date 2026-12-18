@@ -205,8 +205,8 @@ export class ArcoClimate extends LitElement {
     const target = getTarget(st, active.mode, cfg.target_modes);
     const targets = target.kind === 'single' ? [target.value] : target.kind === 'range' ? [target.low, target.high] : [];
     const scale = resolveScale(cfg, active.entityConfig, active.mode);
-    // modes without a setpoint (dry, fan, off…): the whole arc is coloured
-    const full = !cfg.target_modes.includes(active.mode);
+    // modes without a setpoint (dry, fan…): the whole arc is coloured; `off` keeps the plain track
+    const full = active.mode !== 'off' && !cfg.target_modes.includes(active.mode);
     const arc = buildArc({ min: scale.min, max: scale.max, sweep: cfg.arc_angle, current, targets, full });
     const color = cfg.colors[active.mode] ?? cfg.colors.off;
     const num = current === undefined ? undefined : splitNumber(current, cfg.decimals);

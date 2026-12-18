@@ -130,7 +130,7 @@ entities:                    # order = priority
 | `decimals` | `1` | Decimal digits shown (0–2). |
 | `decimals_position` | `top` | `top` or `bottom`. |
 | `active_when` | `mode` | How a device counts as "on" (see above). Also decides when the glow is shown. |
-| `target_modes` | `heat, cool, auto, heat_cool` | Modes that display the setpoint dot and the band. In every other mode (no setpoint) the whole arc is drawn in the mode color. Add `dry` / `fan_only` if your device uses a setpoint there. |
+| `target_modes` | `heat, cool, auto, heat_cool` | Modes that display the setpoint dot and the band. In every other mode except `off` (no setpoint) the whole arc is drawn in the mode color; `off` shows the plain track. Add `dry` / `fan_only` if your device uses a setpoint there. |
 | `glow` | `true` | Show the colored glow behind the circle. |
 | `glow_size` | `56` | Blur radius of the glow (px for a 300 px wide card). |
 | `glow_opacity` | `80` | Glow opacity, 0–100. |

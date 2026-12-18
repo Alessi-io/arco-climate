@@ -49,7 +49,7 @@ Punti chiave:
 - `entities`: elenco in **ordine di priorità**; ogni elemento ha `entity` e, opzionalmente, `modes`.
 - `modes.<modalità>`: elenco di pillole. Una modalità **non elencata** usa i predefiniti (`−` / `+` per le modalità in `target_modes`, niente altrimenti); una lista **vuota** `[]` significa "nessuna pillola".
 - `active_when: mode` considera "acceso" un dispositivo la cui modalità non è `off`; `active_when: action` solo se sta davvero scaldando/raffreddando (`hvac_action`).
-- `target_modes`: modalità in cui compaiono secondo pallino e fascia colorata (predefinito: `heat`, `cool`, `auto`, `heat_cool`). Nelle altre modalità (senza setpoint) l'intero arco è colorato con il colore della modalità.
+- `target_modes`: modalità in cui compaiono secondo pallino e fascia colorata (predefinito: `heat`, `cool`, `auto`, `heat_cool`). Nelle altre modalità senza setpoint, escluso `off`, l'intero arco è colorato con il colore della modalità; in `off` resta la sola traccia.
 - `temperature_entity` (+ `temperature_attribute`): sensore fisso per numero grande e pallino bianco.
 - `glow`, `glow_size`, `glow_opacity`: alone colorato dietro al cerchio (acceso/spento, sfocatura in px, opacità 0–100).
 - `button_width`, `button_height`, `button_font_size`, `button_icon_size`, `button_gap`, `button_radius` (in %, 100 = tondo; un numero per tutti gli angoli oppure `top_left`, `top_right`, `bottom_right`, `bottom_left`): stile di tutte le pillole. Default: angoli esterni 100 %, angoli a contatto tra due pillole 35 %, testo 17, icona 24 (29 per − / +). La larghezza è un **minimo**: le pillole con icona e valore si allargano se serve. Ogni pillola accetta anche `width`, `height`, `font_size`, `icon_size`, `radius`, `background`, `color`.
