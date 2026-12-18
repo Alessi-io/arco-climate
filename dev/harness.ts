@@ -221,28 +221,24 @@ if (params === 'photo') {
   document.body.style.cssText = single
     ? 'margin:0;background:#191a22;--primary-text-color:#fff;--card-background-color:#191a22;width:500px;height:480px;display:flex;align-items:center;justify-content:center'
     : 'margin:0;background:#191a22;--primary-text-color:#fff;--card-background-color:#191a22;width:1920px;height:480px;display:flex;align-items:center;justify-content:space-around';
-  // standard −/+ pills: width 70, icon 24, text 17, inner corners 35 %
-  const sty = { width: 70, icon_size: 24, font_size: 17 };
-  const std = [
-    { type: 'setpoint_down', ...sty, radius: { top_right: 35, bottom_right: 35 } },
-    { type: 'setpoint_up', ...sty, radius: { top_left: 35, bottom_left: 35 } },
-  ];
+  // corners, text size, icon size and arc size all come from the defaults; only the widths are set
+  const std = [{ type: 'setpoint_down', width: 70 }, { type: 'setpoint_up', width: 70 }];
   const mkCfg = (entity: string, extra: Record<string, unknown>, modes: Record<string, unknown> = {}): CardConfig =>
     ({ type: 'custom:arco-climate', glow_size: 56, glow_opacity: 90, entities: [{ entity, modes: modes as never }], ...extra }) as CardConfig;
-  const heat = mkCfg('climate.g_heat', { min: 16, max: 22, arc_angle: 235 }, { heat: std });
+  const heat = mkCfg('climate.g_heat', { min: 16, max: 22 }, { heat: std });
   const items: CardConfig[] = single
     ? [heat]
     : [
-        mkCfg('climate.g_cool', { min: 22, max: 28, arc_angle: 235 }, { cool: std }),
+        mkCfg('climate.g_cool', { min: 22, max: 28 }, { cool: std }),
         mkCfg('climate.g_dry', { arc_angle: 270 }, {
-          dry: [iconBtn('mdi:water-percent', 'sensor.umidita', { unit: '%', width: 90, icon_size: 24, font_size: 17 })],
+          dry: [iconBtn('mdi:water-percent', 'sensor.umidita', { unit: '%', width: 90 })],
         }),
-        mkCfg('climate.g_hc', { min: 16, max: 25, arc_angle: 235, decimals: 0 }, { heat_cool: std }),
+        mkCfg('climate.g_hc', { min: 16, max: 25, decimals: 0 }, { heat_cool: std }),
         mkCfg('climate.g_off', { min: 16, max: 22, arc_angle: 210 }, {
           off: [
-            iconBtn('mdi:water-percent', 'sensor.umidita', { unit: '%', icon_size: 24, font_size: 17, radius: { top_right: 35, bottom_right: 35 } }),
-            iconBtn('mdi:battery', 'sensor.batteria', { unit: '%', icon_size: 24, font_size: 17, radius: 35 }),
-            { type: 'custom', icon: 'mdi:window-open-variant', icon_size: 23, radius: { top_left: 35, bottom_left: 35 } },
+            iconBtn('mdi:water-percent', 'sensor.umidita', { unit: '%' }),
+            iconBtn('mdi:battery', 'sensor.batteria', { unit: '%' }),
+            { type: 'custom', icon: 'mdi:window-open-variant', icon_size: 23 },
           ],
         }),
       ];

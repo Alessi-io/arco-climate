@@ -169,6 +169,8 @@ export interface ButtonDefaults {
   icon_size: number;
   gap: number;
   radius: Required<RadiusConfig>;
+  /** What the user set explicitly at card level (those values beat the position / type defaults). */
+  explicit: { icon_size?: number; radius: RadiusConfig };
 }
 
 /** Configuration after validation and defaults. */

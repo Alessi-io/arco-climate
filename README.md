@@ -62,19 +62,19 @@ active_when: mode            # mode: "on" = mode is not off · action: "on" = hv
 target_modes: [heat, cool, auto, heat_cool]   # modes that show the setpoint dot
 glow: true                   # colored glow behind the circle
 glow_size: 56                # blur, px for a 300 px wide card
-glow_opacity: 72             # 0–100
+glow_opacity: 80             # 0–100
 max_size: 0                  # px, 0 = fill the available space
 padding: 0                   # % of the card kept empty around the circle (room for the glow)
 button_width: 64             # px for a 300 px wide card (minimum width)
 button_height: 48
-button_font_size: 18
-button_icon_size: 29
+button_font_size: 17
+button_icon_size: 24         # the − / + pills keep 29 unless you set this
 button_gap: 6
-button_radius:               # % — 100 = fully round, 0 = square
-  top_left: 100
-  top_right: 100
-  bottom_right: 100
-  bottom_left: 100
+# button_radius:             # % — 100 = fully round, 0 = square. Not set = round outer corners,
+#   top_left: 100            # 35 % where two pills touch. Setting a corner here overrides that.
+#   top_right: 100
+#   bottom_right: 100
+#   bottom_left: 100
 colors:                      # all optional, "#RRGGBB" or "#RRGGBBAA"
   heat: "#e86243"            # mode colors: arc band + glow
   cool: "#3da5ff"
@@ -125,21 +125,21 @@ entities:                    # order = priority
 | `temperature_attribute` | – | Attribute to read instead of the state (`current_temperature` for climate, `temperature` for weather). |
 | `min`, `max` | `10`, `35` | Ends of the temperature scale (with `scale_mode: per_mode`, the default for modes without their own limits). |
 | `scale_mode` | `global` | `global`: one min / max for the whole card. `per_mode`: every mode of every entity can have its own limits, set in `entities[].scale.<mode>.min` / `.max` (a missing value falls back to the card-level one). |
-| `arc_angle` | `240` | Opening of the gauge in degrees. |
+| `arc_angle` | `235` | Opening of the gauge in degrees. |
 | `font_size` | `87` | Size of the main number (px for a 300 px wide card; the whole card scales). |
 | `decimals` | `1` | Decimal digits shown (0–2). |
 | `decimals_position` | `top` | `top` or `bottom`. |
 | `active_when` | `mode` | How a device counts as "on" (see above). Also decides when the glow is shown. |
-| `target_modes` | `heat, cool, auto, heat_cool` | Modes that display the setpoint dot and the band. Add `dry` / `fan_only` if your device uses a setpoint there. |
+| `target_modes` | `heat, cool, auto, heat_cool` | Modes that display the setpoint dot and the band. In every other mode (no setpoint) the whole arc is drawn in the mode color. Add `dry` / `fan_only` if your device uses a setpoint there. |
 | `glow` | `true` | Show the colored glow behind the circle. |
 | `glow_size` | `56` | Blur radius of the glow (px for a 300 px wide card). |
-| `glow_opacity` | `72` | Glow opacity, 0–100. |
+| `glow_opacity` | `80` | Glow opacity, 0–100. |
 | `max_size` | `0` | Maximum diameter in px (`0` = as large as the space allows). |
 | `padding` | `0` | Empty space around the circle, % of the card (0–40). Useful so the glow is not cut by the dashboard. |
 | `button_width`, `button_height` | `64`, `48` | Pill size (px for a 300 px wide card). The width is a **minimum**: pills with an icon and a value grow when they need more room. |
-| `button_font_size`, `button_icon_size` | `18`, `29` | Text and icon size inside the pills. |
+| `button_font_size`, `button_icon_size` | `17`, `24` | Text and icon size inside the pills. The − / + pills use a `29` icon unless `button_icon_size` is set. |
 | `button_gap` | `6` | Space between pills. |
-| `button_radius` | `100` | Corner radius in % (100 = fully round = half of the shorter side). A number applies to all corners, or give `top_left`, `top_right`, `bottom_right`, `bottom_left` separately. |
+| `button_radius` | `100` / `35` | Corner radius in % (100 = fully round = half of the shorter side). By default the outer corners are `100` and the corners where two neighbouring pills touch are `35`; a lone pill is fully round. A number applies to all corners, or give `top_left`, `top_right`, `bottom_right`, `bottom_left` separately; whatever you set wins over the default. |
 | `colors` | built-in | Colors as `#RRGGBB` or `#RRGGBBAA` (the last two digits are the opacity). **Components:** `background` (card, default transparent), `disc`, `track`, `dot`, `target_dot`, `text`, `button`, `button_text`. **Modes** (arc band + glow): `heat`, `cool`, `heat_cool`, `auto`, `dry`, `fan_only`. Remove a key to get its default back (the editor has restore buttons). |
 
 `modes.<hvac_mode>` is a list of pills. A mode that is **not listed** gets the default (`−` / `+` for modes in `target_modes`, nothing otherwise). An **empty list** `[]` means "no pills".

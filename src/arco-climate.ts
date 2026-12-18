@@ -3,7 +3,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 
 import { consumeHeld, fireEvent, handleAction, pressEnd, pressStart } from './actions';
 import { buildArc, DOT_R } from './arc';
-import { COMPONENT_COLORS, THEME_VAR, cqw, resolvePillStyle } from './appearance';
+import { COMPONENT_COLORS, THEME_VAR, cqw, resolvePillStyle, type PillContext } from './appearance';
 import { cardStyles } from './styles';
 import { lang, t } from './localize';
 import {
@@ -205,7 +205,9 @@ export class ArcoClimate extends LitElement {
     const target = getTarget(st, active.mode, cfg.target_modes);
     const targets = target.kind === 'single' ? [target.value] : target.kind === 'range' ? [target.low, target.high] : [];
     const scale = resolveScale(cfg, active.entityConfig, active.mode);
-    const arc = buildArc({ min: scale.min, max: scale.max, sweep: cfg.arc_angle, current, targets });
+    // modes without a setpoint (dry, fan, off…): the whole arc is coloured
+    const full = !cfg.target_modes.includes(active.mode);
+    const arc = buildArc({ min: scale.min, max: scale.max, sweep: cfg.arc_angle, current, targets, full });
     const color = cfg.colors[active.mode] ?? cfg.colors.off;
     const num = current === undefined ? undefined : splitNumber(current, cfg.decimals);
     const buttons = buttonsFor(active.entityConfig, active.mode, cfg.target_modes);
@@ -268,7 +270,7 @@ export class ArcoClimate extends LitElement {
 
               ${buttons.length
                 ? html`<div class="pills" style=${styleMap({ gap: cqw(cfg.button.gap) })}>
-                    ${buttons.map((b) => this._renderButton(b, active, target.kind !== 'none'))}
+                    ${buttons.map((b, k) => this._renderButton(b, active, target.kind !== 'none', { index: k, count: buttons.length }))}
                   </div>`
                 : nothing}
             </div>
@@ -279,8 +281,8 @@ export class ArcoClimate extends LitElement {
   }
 
   /** Size, font, icon, corners and colors of one pill (card defaults + its own overrides). */
-  private _pillStyle(b: ButtonConfig) {
-    const p = resolvePillStyle(this._config!.button, b);
+  private _pillStyle(b: ButtonConfig, ctx: PillContext) {
+    const p = resolvePillStyle(this._config!.button, b, { ...ctx, step: b.type !== 'custom' });
     const r = p.radius;
     const style: Record<string, string> = {
       // a minimum: pills with an icon + a value grow to fit it instead of cutting the text
@@ -299,12 +301,12 @@ export class ArcoClimate extends LitElement {
     fireEvent(this, 'hass-more-info', { entityId: active.entityConfig.entity });
   }
 
-  private _renderButton(b: ButtonConfig, active: ActiveInfo, hasTarget: boolean): TemplateResult {
-    if (b.type === 'custom') return this._renderCustom(b);
+  private _renderButton(b: ButtonConfig, active: ActiveInfo, hasTarget: boolean, ctx: PillContext): TemplateResult {
+    if (b.type === 'custom') return this._renderCustom(b, ctx);
     const up = b.type === 'setpoint_up';
     return html`<button
       class="pill"
-      style=${this._pillStyle(b)}
+      style=${this._pillStyle(b, ctx)}
       ?disabled=${!hasTarget}
       aria-label=${t(this.hass, up ? 'card.step_up' : 'card.step_down')}
       @click=${() => this._step(active, b)}
@@ -313,7 +315,7 @@ export class ArcoClimate extends LitElement {
     </button>`;
   }
 
-  private _renderCustom(b: CustomButtonConfig): TemplateResult {
+  private _renderCustom(b: CustomButtonConfig, ctx: PillContext): TemplateResult {
     const hass = this.hass!;
     const stateObj = b.entity ? hass.states[b.entity] : undefined;
     const showState = b.show_state ?? !!b.entity;
@@ -323,7 +325,7 @@ export class ArcoClimate extends LitElement {
 
     return html`<button
       class="pill"
-      style=${this._pillStyle(b)}
+      style=${this._pillStyle(b, ctx)}
       aria-label=${text || b.icon || ''}
       @click=${(ev: Event) => {
         if (consumeHeld(ev.currentTarget as HTMLElement)) return;

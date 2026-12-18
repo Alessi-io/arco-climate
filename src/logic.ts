@@ -25,7 +25,7 @@ import {
 export const DEFAULTS = {
   min: 10,
   max: 35,
-  arc_angle: 240,
+  arc_angle: 235,
   font_size: 87,
   decimals: 1,
   decimals_position: 'top',

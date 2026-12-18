@@ -58,13 +58,19 @@ export type RadiusKey = (typeof RADIUS_KEYS)[number];
 export const DEFAULT_BUTTON: ButtonDefaults = {
   width: 64,
   height: 48,
-  font_size: 18,
-  icon_size: 29,
+  font_size: 17,
+  icon_size: 24,
   gap: 6,
   radius: { top_left: 100, top_right: 100, bottom_right: 100, bottom_left: 100 },
+  explicit: { radius: {} },
 };
 
-export const DEFAULT_GLOW = { enabled: true, size: 56, opacity: 72 } as const;
+/** Icon size of the − / + pills (they keep the larger icon unless the card sets `button_icon_size`). */
+export const STEP_ICON_SIZE = 29;
+/** Corner radius (%) of the corners where two neighbouring pills touch. */
+export const ADJACENT_RADIUS = 35;
+
+export const DEFAULT_GLOW = { enabled: true, size: 56, opacity: 80 } as const;
 
 /** Reference width the px values refer to. */
 export const REF_SIZE = 300;
@@ -190,6 +196,8 @@ export function resolveRadius(raw: unknown, base: Required<RadiusConfig>): Requi
   return { ...base, ...expandRadius(raw) };
 }
 
+const isPositive = (v: unknown) => Number.isFinite(num(v)) && num(v) > 0;
+
 export function resolveButtonDefaults(raw: Partial<CardConfig>): ButtonDefaults {
   const d = DEFAULT_BUTTON;
   return {
@@ -199,7 +207,35 @@ export function resolveButtonDefaults(raw: Partial<CardConfig>): ButtonDefaults 
     icon_size: positive(raw.button_icon_size, d.icon_size),
     gap: nonNegative(raw.button_gap, d.gap),
     radius: resolveRadius(raw.button_radius, d.radius),
+    explicit: {
+      ...(isPositive(raw.button_icon_size) ? { icon_size: num(raw.button_icon_size) } : {}),
+      radius: expandRadius(raw.button_radius),
+    },
   };
+}
+
+/** Where a pill sits in its row, and whether it is a − / + pill. */
+export interface PillContext {
+  index: number;
+  count: number;
+  step?: boolean;
+}
+
+/**
+ * Card-level style as it applies to one pill: neighbouring pills touch with
+ * small corners (35 %) while the outer corners stay round, and − / + keep their
+ * larger icon. Whatever the card sets explicitly still wins.
+ */
+export function pillBase(base: ButtonDefaults, ctx: PillContext | undefined): ButtonDefaults {
+  if (!ctx) return base;
+  const set = base.explicit.radius;
+  const pos: Partial<Record<RadiusKey, number>> = {};
+  if (ctx.index > 0) Object.assign(pos, { top_left: ADJACENT_RADIUS, bottom_left: ADJACENT_RADIUS });
+  if (ctx.index < ctx.count - 1) Object.assign(pos, { top_right: ADJACENT_RADIUS, bottom_right: ADJACENT_RADIUS });
+  const radius = { ...base.radius };
+  for (const k of RADIUS_KEYS) if (pos[k] !== undefined && set[k] === undefined) radius[k] = pos[k]!;
+  const icon_size = ctx.step && base.explicit.icon_size === undefined ? STEP_ICON_SIZE : base.icon_size;
+  return { ...base, radius, icon_size };
 }
 
 export interface ResolvedPill {
@@ -214,7 +250,8 @@ export interface ResolvedPill {
 }
 
 /** Card-level defaults + the pill's own overrides → what is drawn. */
-export function resolvePillStyle(base: ButtonDefaults, p: PillStyle | undefined): ResolvedPill {
+export function resolvePillStyle(rawBase: ButtonDefaults, p: PillStyle | undefined, ctx?: PillContext): ResolvedPill {
+  const base = pillBase(rawBase, ctx);
   const width = positive(p?.width, base.width);
   const height = positive(p?.height, base.height);
   const pct = resolveRadius(p?.radius, base.radius);

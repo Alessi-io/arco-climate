@@ -31,7 +31,7 @@ test('resolveConfig: defaults and validation', () => {
   const c = resolveConfig({ type: 'x', entities: ['climate.a', { entity: 'climate.b' }] });
   assert.equal(c.min, 10);
   assert.equal(c.max, 35);
-  assert.equal(c.arc_angle, 240);
+  assert.equal(c.arc_angle, 235);
   assert.equal(c.decimals, 1);
   assert.equal(c.decimals_position, 'top');
   assert.deepEqual(c.entities.map((e) => e.entity), ['climate.a', 'climate.b']);
@@ -56,11 +56,13 @@ test('resolveConfig: new defaults match the reference photos', () => {
   const c = resolveConfig({ type: 'x' });
   assert.equal(c.colors.heat, '#e86243');
   assert.equal(c.font_size, 87);
-  assert.deepEqual(c.glow, { enabled: true, size: 56, opacity: 72 });
+  assert.deepEqual(c.glow, { enabled: true, size: 56, opacity: 80 });
   assert.equal(c.max_size, 0);
   assert.equal(c.padding, 0);
   assert.equal(c.button.width, 64);
   assert.equal(c.button.height, 48);
+  assert.equal(c.button.font_size, 17);
+  assert.equal(c.button.icon_size, 24);
   assert.deepEqual(c.button.radius, { top_left: 100, top_right: 100, bottom_right: 100, bottom_left: 100 });
   assert.deepEqual(c.ui_colors, {});
   assert.equal(c.temperature_entity, undefined);
