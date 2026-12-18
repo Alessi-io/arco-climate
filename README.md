@@ -8,7 +8,7 @@ All settings are configurable inside the visual editor, and you can change every
 
 ![Arco Climate](https://raw.githubusercontent.com/Alessi-io/arco-climate/main/images/preview.png)
 
-![Dry mode with two sensor pills](https://raw.githubusercontent.com/Alessi-io/arco-climate/main/images/dry-mode.png)
+![Heat mode](https://raw.githubusercontent.com/Alessi-io/arco-climate/main/images/heat-mode.png)
 
 ## Features
 
