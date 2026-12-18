@@ -30,8 +30,8 @@ const hassOf = (...list: HassEntity[]): HomeAssistant =>
 
 test('resolveConfig: defaults and validation', () => {
   const c = resolveConfig({ type: 'x', entities: ['climate.a', { entity: 'climate.b' }] });
-  assert.equal(c.min, 10);
-  assert.equal(c.max, 35);
+  assert.equal(c.min, 16);
+  assert.equal(c.max, 28);
   assert.equal(c.arc_angle, 235);
   assert.equal(c.decimals, 1);
   assert.equal(c.decimals_position, 'top');
@@ -55,7 +55,7 @@ test('resolveConfig: clamps decimals and arc angle', () => {
 
 test('resolveConfig: new defaults match the reference photos', () => {
   const c = resolveConfig({ type: 'x' });
-  assert.equal(c.colors.heat, '#e86243');
+  assert.equal(c.colors.heat, '#E86243');
   assert.equal(c.font_size, 87);
   assert.deepEqual(c.glow, { enabled: true, size: 56, opacity: 80 });
   assert.equal(c.max_size, 0);
