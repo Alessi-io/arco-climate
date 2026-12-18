@@ -29,6 +29,14 @@ test('buildArc: only the current dot when there is no setpoint', () => {
   assert.equal(a.fill, undefined);
 });
 
+test('buildArc: `full` colours the whole arc (modes without a setpoint)', () => {
+  const a = buildArc({ min: 10, max: 30, sweep: 235, current: 20, full: true });
+  assert.equal(a.fill, a.track);
+  assert.ok(a.current);
+  // without `full` the same input draws no band
+  assert.equal(buildArc({ min: 10, max: 30, sweep: 235, current: 20 }).fill, undefined);
+});
+
 test('buildArc: band between current and setpoint, either direction', () => {
   const heating = buildArc({ min: 10, max: 30, sweep: 240, current: 18, targets: [22] });
   const cooling = buildArc({ min: 10, max: 30, sweep: 240, current: 26, targets: [22] });

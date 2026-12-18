@@ -53,12 +53,14 @@ export interface ArcInput {
   current?: number;
   /** One value (setpoint) or two (low/high range). */
   targets?: number[];
+  /** Mode without a setpoint: the whole arc is coloured. */
+  full?: boolean;
 }
 
 /** Minimum angular span (°) below which no band is drawn. */
 const MIN_BAND_DEG = 0.5;
 
-export function buildArc({ min, max, sweep, current, targets = [] }: ArcInput): ArcModel {
+export function buildArc({ min, max, sweep, current, targets = [], full = false }: ArcInput): ArcModel {
   const start = -sweep / 2;
   const end = sweep / 2;
   const model: ArcModel = { track: arcPath(start, end), targets: [] };
@@ -78,7 +80,9 @@ export function buildArc({ min, max, sweep, current, targets = [] }: ArcInput): 
     from = Math.min(tDegs[0], tDegs[1]);
     to = Math.max(tDegs[0], tDegs[1]);
   }
-  if (from !== undefined && to !== undefined && Math.abs(to - from) >= MIN_BAND_DEG) {
+  if (full) {
+    model.fill = model.track;
+  } else if (from !== undefined && to !== undefined && Math.abs(to - from) >= MIN_BAND_DEG) {
     model.fill = arcPath(Math.min(from, to), Math.max(from, to));
   }
   return model;

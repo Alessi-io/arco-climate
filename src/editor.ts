@@ -15,6 +15,7 @@ import {
   colorToCss,
   hasStyleOverrides,
   normalizeColor,
+  pillBase,
   resolveButtonDefaults,
   sameColor,
   styleToForm,
@@ -354,6 +355,11 @@ export class ArcoClimateEditor extends LitElement {
 
   private get _buttonBase() {
     return resolveButtonDefaults(this._config ?? {});
+  }
+
+  /** Card-level style as it applies to pill `j` of `n` (corners / − + icon depend on the position). */
+  private _pillBase(b: ButtonConfig, j: number, n: number) {
+    return pillBase(this._buttonBase, { index: j, count: n, step: b.type !== 'custom' });
   }
 
   private _buttonsStyleChanged(ev: FormEvent) {
@@ -885,7 +891,7 @@ export class ArcoClimateEditor extends LitElement {
           .computeLabel=${this._computeLabel}
           @value-changed=${(ev: FormEvent) => this._buttonChanged(i, mode, j, ev)}
         ></ha-form>
-        ${this._renderPillStyle(i, mode, b, j)}
+        ${this._renderPillStyle(i, mode, b, j, n)}
       </div>
     `;
   }
@@ -896,7 +902,7 @@ export class ArcoClimateEditor extends LitElement {
     ev.stopPropagation();
     this._setButtons(i, mode, (list) => {
       const b = list[j] as unknown as Record<string, any>;
-      const shown = styleToForm(b, '', this._buttonBase, false);
+      const shown = styleToForm(b, '', this._pillBase(list[j], j, list.length), false);
       const next = applyStyleForm(b, '', ev.detail.value, shown, false) as unknown as ButtonConfig;
       return list.map((x, k) => (k === j ? next : x));
     });
@@ -920,7 +926,7 @@ export class ArcoClimateEditor extends LitElement {
     );
   }
 
-  private _renderPillStyle(i: number, mode: string, b: ButtonConfig, j: number): TemplateResult {
+  private _renderPillStyle(i: number, mode: string, b: ButtonConfig, j: number, n: number): TemplateResult {
     const h = this.hass;
     const bag = b as unknown as Record<string, any>;
     const custom = hasStyleOverrides(bag, '', true);
@@ -944,7 +950,7 @@ export class ArcoClimateEditor extends LitElement {
         <div class="help">${t(h, 'editor.pill_style_help')}</div>
         <ha-form
           .hass=${h}
-          .data=${styleToForm(bag, '', this._buttonBase, false)}
+          .data=${styleToForm(bag, '', this._pillBase(b, j, n), false)}
           .schema=${this._styleSchema(false)}
           .computeLabel=${this._styleLabel}
           @value-changed=${(ev: FormEvent) => this._pillStyleChanged(i, mode, j, ev)}

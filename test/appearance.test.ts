@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   DEFAULT_BUTTON,
+  pillBase,
   applyStyleForm,
   clearStyle,
   colorToCss,
@@ -147,4 +148,48 @@ test('per-pill form (no prefix, no gap)', () => {
   const clean = clearStyle({ ...next, background: '#fff', color: '#000' }, '', false, true);
   assert.deepEqual(clean, { type: 'custom', icon: 'mdi:fan' });
   assert.ok(!hasStyleOverrides(clean, '', true));
+});
+
+/* ---------------- position-based defaults ---------------- */
+
+const radii = (n: number, base = DEFAULT_BUTTON) =>
+  Array.from({ length: n }, (_, k) => resolvePillStyle(base, undefined, { index: k, count: n }).radius);
+
+test('pills: touching corners 35 %, outer corners 100 %', () => {
+  const [solo] = radii(1);
+  assert.deepEqual(solo, { top_left: 24, top_right: 24, bottom_right: 24, bottom_left: 24 });
+  const [a, b] = radii(2);
+  const small = 0.35 * 24;
+  assert.deepEqual(a, { top_left: 24, top_right: small, bottom_right: small, bottom_left: 24 });
+  assert.deepEqual(b, { top_left: small, top_right: 24, bottom_right: 24, bottom_left: small });
+  const [, mid] = radii(3);
+  assert.deepEqual(mid, { top_left: small, top_right: small, bottom_right: small, bottom_left: small });
+});
+
+test('pills: explicit radius (card or pill) beats the position default', () => {
+  const base = resolveButtonDefaults({ button_radius: { top_right: 100 } });
+  const [first] = radii(2, base);
+  assert.equal(first.top_right, 24); // set on the card → stays round
+  assert.equal(first.bottom_right, 0.35 * 24); // not set → position default
+  const own = resolvePillStyle(DEFAULT_BUTTON, { radius: 0 }, { index: 0, count: 2 });
+  assert.deepEqual(own.radius, { top_left: 0, top_right: 0, bottom_right: 0, bottom_left: 0 });
+});
+
+test('pills: − / + keep icon 29 unless the card sets button_icon_size', () => {
+  const ctx = { index: 0, count: 2, step: true };
+  assert.equal(resolvePillStyle(DEFAULT_BUTTON, undefined, ctx).icon_size, 29);
+  assert.equal(resolvePillStyle(DEFAULT_BUTTON, undefined, { ...ctx, step: false }).icon_size, 24);
+  assert.equal(resolvePillStyle(resolveButtonDefaults({ button_icon_size: 20 }), undefined, ctx).icon_size, 20);
+  assert.equal(resolvePillStyle(DEFAULT_BUTTON, { icon_size: 31 }, ctx).icon_size, 31);
+  assert.equal(pillBase(DEFAULT_BUTTON, undefined), DEFAULT_BUTTON);
+});
+
+test('editor form shows the position-aware values and writes only what changed', () => {
+  const base = pillBase(DEFAULT_BUTTON, { index: 1, count: 2, step: true });
+  const shown = styleToForm({}, '', base, false);
+  assert.equal(shown.radius_top_left, 35);
+  assert.equal(shown.radius_top_right, 100);
+  assert.equal(shown.icon_size, 29);
+  const next = applyStyleForm({}, '', { ...shown, radius_top_left: 0 }, shown, false);
+  assert.deepEqual(next, { radius: { top_left: 0 } });
 });
