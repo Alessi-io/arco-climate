@@ -100,7 +100,7 @@ export class ArcoClimateEditor extends LitElement {
 
   constructor() {
     super();
-    this._open = new Set();
+    this._open = new Set(['s:devices']);
     this._addKey = 0;
   }
 
@@ -202,7 +202,7 @@ export class ArcoClimateEditor extends LitElement {
       {
         type: 'expandable',
         name: '',
-        icon: 'mdi:thermostat',
+        icon: 'mdi:looks',
         title: t(h, 'editor.section.arc'),
         schema: [
           { name: 'arc_angle', selector: { number: { min: 180, max: 320, step: 5, mode: 'slider' } } },
@@ -380,19 +380,28 @@ export class ArcoClimateEditor extends LitElement {
     ></arco-climate-color-field>`;
   }
 
-  /** Collapsible block used for the sections that ha-form cannot express. */
+  /**
+   * Collapsible block for the sections that ha-form cannot express. It uses the same
+   * `ha-expansion-panel` as ha-form's own "expandable" sections, so all of them look alike.
+   */
   private _section(key: string, title: string, body: () => TemplateResult, badge?: string, icon?: string): TemplateResult {
     const open = this._open.has(key);
     return html`
-      <div class="sec">
-        <button class="shead" type="button" aria-expanded=${open} @click=${() => this._toggle(key)}>
-          ${icon ? html`<ha-icon class="sicon" .icon=${icon}></ha-icon>` : nothing}
+      <ha-expansion-panel
+        outlined
+        .expanded=${open}
+        @expanded-changed=${(ev: CustomEvent<{ expanded: boolean }>) => {
+          ev.stopPropagation();
+          if (ev.detail.expanded !== this._open.has(key)) this._toggle(key);
+        }}
+      >
+        ${icon ? html`<ha-icon slot="leading-icon" .icon=${icon}></ha-icon>` : nothing}
+        <div slot="header" class="shead" role="heading" aria-level="3">
           <span class="grow">${title}</span>
           ${badge ? html`<span class="badge">${badge}</span>` : nothing}
-          <ha-icon .icon=${open ? 'mdi:chevron-up' : 'mdi:chevron-down'}></ha-icon>
-        </button>
+        </div>
         ${open ? html`<div class="sbody">${body()}</div>` : nothing}
-      </div>
+      </ha-expansion-panel>
     `;
   }
 
@@ -636,22 +645,29 @@ export class ArcoClimateEditor extends LitElement {
 
     return html`
       <div class="editor">
-        <div class="title">${t(h, 'editor.entities')}</div>
-        <div class="help">${t(h, 'editor.entities_help')}</div>
+        ${this._section(
+          's:devices',
+          t(h, 'editor.section.devices'),
+          () => html`
+            <div class="help">${t(h, 'editor.entities_help')}</div>
 
-        ${list.length
-          ? list.map((e, i) => this._renderEntity(e, i, list.length))
-          : html`<div class="help empty">${t(h, 'editor.no_entities')}</div>`}
+            ${list.length
+              ? list.map((e, i) => this._renderEntity(e, i, list.length))
+              : html`<div class="help empty">${t(h, 'editor.no_entities')}</div>`}
 
-        ${keyed(
-          this._addKey,
-          html`<ha-form
-            .hass=${h}
-            .data=${{}}
-            .schema=${[{ name: 'entity', selector: { entity: { domain: 'climate', exclude_entities: used } } }]}
-            .computeLabel=${() => t(h, 'editor.add_entity')}
-            @value-changed=${this._addEntity}
-          ></ha-form>`,
+            ${keyed(
+              this._addKey,
+              html`<ha-form
+                .hass=${h}
+                .data=${{}}
+                .schema=${[{ name: 'entity', selector: { entity: { domain: 'climate', exclude_entities: used } } }]}
+                .computeLabel=${() => t(h, 'editor.add_entity')}
+                @value-changed=${this._addEntity}
+              ></ha-form>`,
+            )}
+          `,
+          undefined,
+          'mdi:thermostat',
         )}
 
         <ha-form
@@ -943,7 +959,7 @@ export class ArcoClimateEditor extends LitElement {
     .editor {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 24px; /* same spacing as between ha-form's own expandable sections */
     }
     .title {
       font-size: 1.05em;
@@ -974,28 +990,10 @@ export class ArcoClimateEditor extends LitElement {
       color: var(--secondary-text-color);
     }
 
-    .sec {
-      border: 1px solid var(--divider-color);
-      border-radius: 10px;
-      overflow: hidden;
-    }
     .shead {
-      width: 100%;
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 12px;
-      border: 0;
-      background: transparent;
-      color: var(--primary-text-color);
-      font: inherit;
-      font-weight: 500;
-      text-align: left;
-      cursor: pointer;
-    }
-    .sicon {
-      flex: none;
-      color: var(--secondary-text-color);
     }
     .sbody {
       padding: 4px 12px 12px;

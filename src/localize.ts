@@ -12,8 +12,8 @@ const en: Dict = {
   'card.step_down': 'Decrease',
   'card.step_up': 'Increase',
 
-  'editor.entities': 'Climate entities (priority order)',
-  'editor.entities_help': 'When multiple devices are on at the same time, the higher one is displayed.',
+  'editor.section.devices': 'Devices',
+  'editor.entities_help': 'Climate devices in priority order: when several are on at the same time, the first one in the list is displayed.',
   'editor.add_entity': 'Add a climate entity',
   'editor.priority': 'Priority',
   'editor.move_up': 'Move up',
@@ -125,8 +125,8 @@ const it: Dict = {
   'card.step_down': 'Diminuisci',
   'card.step_up': 'Aumenta',
 
-  'editor.entities': 'Dispositivi climate (in ordine di priorità)',
-  'editor.entities_help': 'Se più dispositivi sono accesi contemporaneamente, viene visualiizato il primo della lista.',
+  'editor.section.devices': 'Dispositivi',
+  'editor.entities_help': 'Dispositivi climate in ordine di priorità: se più dispositivi sono accesi contemporaneamente, viene visualizzato il primo della lista.',
   'editor.add_entity': 'Aggiungi un dispositivo climate',
   'editor.priority': 'Priorità',
   'editor.move_up': 'Sposta su',
