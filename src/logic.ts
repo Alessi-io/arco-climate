@@ -23,8 +23,8 @@ import {
 } from './types';
 
 export const DEFAULTS = {
-  min: 10,
-  max: 35,
+  min: 16,
+  max: 28,
   arc_angle: 235,
   font_size: 87,
   decimals: 1,
@@ -33,13 +33,13 @@ export const DEFAULTS = {
 } as const;
 
 export const DEFAULT_COLORS: Record<string, string> = {
-  heat: '#e86243',
-  cool: '#3da5ff',
-  heat_cool: '#9c7bff',
-  auto: '#3ccf91',
-  dry: '#f2c94c',
-  fan_only: '#8fa3b8',
-  off: '#6b6f78',
+  heat: '#E86243',
+  cool: '#3DA5FF',
+  heat_cool: '#9C7BFF',
+  auto: '#DEBA40',
+  dry: '#36997B',
+  fan_only: '#8FA3B8',
+  off: '#6B6F78',
 };
 
 /* ------------------------------------------------------------------ */
