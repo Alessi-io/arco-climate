@@ -81,10 +81,9 @@ colors:                      # all optional, "#RRGGBB" or "#RRGGBBAA"
   disc: "#0a0a0d"            # component colors
   track: "#252529"
   button: "#34343a"
-scale_mode: per_mode         # optional: different arc limits per mode (default: global)
 entities:                    # order = priority
   - entity: climate.living_room
-    scale:                   # only used with scale_mode: per_mode
+    scale:                   # optional arc limits per mode (missing = min / max of the card)
       cool: { min: 18, max: 30 }
       heat: { min: 10, max: 26 }
     modes:
@@ -122,8 +121,7 @@ entities:                    # order = priority
 | `entities` | – | List of climate entities, **in priority order**. Each item: `entity` and optional `modes`. |
 | `temperature_entity` | – | Entity whose temperature is shown by the big number and the white dot (`sensor`, `climate`, `weather`, `input_number`…). Empty = the active climate entity's `current_temperature`. |
 | `temperature_attribute` | – | Attribute to read instead of the state (`current_temperature` for climate, `temperature` for weather). |
-| `min`, `max` | `16`, `28` | Ends of the temperature scale (with `scale_mode: per_mode`, the default for modes without their own limits). |
-| `scale_mode` | `global` | `global`: one min / max for the whole card. `per_mode`: every mode of every entity can have its own limits, set in `entities[].scale.<mode>.min` / `.max` (a missing value falls back to the card-level one). |
+| `min`, `max` | `16`, `28` | Ends of the temperature scale (the default for modes without their own limits, see `entities[].scale`). |
 | `arc_angle` | `235` | Opening of the gauge in degrees. |
 | `font_size` | `87` | Size of the main number (px for a 300 px wide card; the whole card scales). |
 | `decimals` | `1` | Decimal digits shown (0–2). |

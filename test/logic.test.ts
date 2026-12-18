@@ -262,26 +262,18 @@ test('modesFor: canonical order, off always present', () => {
   assert.equal(modesFor(undefined).length, 7);
 });
 
-/* ---------------- arc limits: global / per mode ---------------- */
+/* ---------------- arc limits per mode ---------------- */
 
-test('resolveScale: global mode ignores the per-mode limits', () => {
-  const cfg = resolveConfig({ type: 'x', min: 10, max: 30, entities: [{ entity: 'climate.a', scale: { heat: { min: 15, max: 25 } } }] });
-  assert.equal(cfg.scale_mode, 'global');
-  assert.deepEqual(resolveScale(cfg, cfg.entities[0], 'heat'), { min: 10, max: 30 });
-});
-
-test('resolveScale: per_mode uses the entity/mode limits, with fallbacks', () => {
+test('resolveScale: the entity/mode limits win, with fallbacks to the card-level ones', () => {
   const cfg = resolveConfig({
     type: 'x',
     min: 10,
     max: 30,
-    scale_mode: 'per_mode',
     entities: [
       { entity: 'climate.a', scale: { heat: { min: 15, max: 25 }, cool: { max: 40 }, dry: { min: 50 } } },
       { entity: 'climate.b' },
     ],
   });
-  assert.equal(cfg.scale_mode, 'per_mode');
   assert.deepEqual(resolveScale(cfg, cfg.entities[0], 'heat'), { min: 15, max: 25 });
   assert.deepEqual(resolveScale(cfg, cfg.entities[0], 'cool'), { min: 10, max: 40 }); // missing min → card-level
   assert.deepEqual(resolveScale(cfg, cfg.entities[0], 'dry'), { min: 10, max: 30 }); // max <= min → ignored

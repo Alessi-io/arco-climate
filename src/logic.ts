@@ -90,16 +90,15 @@ export function normalizeEntities(raw: unknown): EntityConfig[] {
 }
 
 /**
- * Arc limits for an entity in a mode. With `scale_mode: per_mode` the entity's own
- * `scale.<mode>` wins (a missing min or max falls back to the card-level one);
+ * Arc limits for an entity in a mode: the entity's own `scale.<mode>` wins
+ * (a missing min or max falls back to the card-level one);
  * an invalid pair (max <= min) is ignored.
  */
 export function resolveScale(
-  cfg: Pick<ResolvedConfig, 'min' | 'max' | 'scale_mode'>,
+  cfg: Pick<ResolvedConfig, 'min' | 'max'>,
   entity: EntityConfig | undefined,
   mode: string,
 ): { min: number; max: number } {
-  if (cfg.scale_mode !== 'per_mode') return { min: cfg.min, max: cfg.max };
   const own = (entity?.scale as Record<string, { min?: unknown; max?: unknown }> | undefined)?.[mode];
   const lo = toNumber(own?.min);
   const hi = toNumber(own?.max);
@@ -143,7 +142,6 @@ export function resolveConfig(raw: CardConfig | undefined | null): ResolvedConfi
     temperature_attribute: tempEntity && tempAttr ? tempAttr : undefined,
     min,
     max,
-    scale_mode: raw.scale_mode === 'per_mode' ? 'per_mode' : 'global',
     arc_angle: isFiniteNumber(arc) ? clamp(arc, 90, 340) : DEFAULTS.arc_angle,
     font_size: isFiniteNumber(fs) && fs > 0 ? fs : DEFAULTS.font_size,
     decimals: (isFiniteNumber(dec) ? clamp(Math.round(dec), 0, 2) : DEFAULTS.decimals) as 0 | 1 | 2,

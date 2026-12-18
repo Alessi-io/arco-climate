@@ -60,7 +60,7 @@ class StubForm extends LitElement {
   }
   private _field(s: any): TemplateResult {
     if (s.type === 'grid') return html`<div class="grid">${s.schema.map((x: any) => this._field(x))}</div>`;
-    if (s.type === 'expandable') return html`<fieldset><legend>${s.title}</legend>${s.schema.map((x: any) => this._field(x))}</fieldset>`;
+    if (s.type === 'expandable') return html`<fieldset><legend>${s.icon ? html`<ha-icon .icon=${s.icon}></ha-icon> ` : ''}${s.title}</legend>${s.schema.map((x: any) => this._field(x))}</fieldset>`;
     const label = this.computeLabel?.(s) ?? s.name;
     const v = this.data?.[s.name];
     const sel = s.selector ?? {};
