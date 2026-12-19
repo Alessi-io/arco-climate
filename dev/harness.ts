@@ -39,6 +39,53 @@ class StubIcon extends LitElement {
 }
 customElements.define('ha-icon', StubIcon);
 
+/**
+ * Stand-in for HA's ha-expansion-panel (outlined, leading-icon + header slots, chevron).
+ * Opens like the real one: the container height is measured on click, so content that only
+ * appears after the click ends up 0 px high.
+ */
+class StubPanel extends LitElement {
+  static properties = { expanded: { type: Boolean, reflect: true }, _showContent: { state: true } };
+  declare expanded: boolean;
+  declare _showContent: boolean;
+  static styles = css`
+    :host{display:block;color:#e1e1e1;border:1px solid var(--divider-color,#43434a);border-radius:12px;overflow:hidden}
+    .top{display:flex;align-items:center;gap:16px;padding:0 16px;min-height:48px;cursor:pointer}
+    .hd{flex:1;display:flex;align-items:center;font-weight:500}
+    .container{overflow:hidden;height:0;transition:height .3s;padding:0 16px}
+    .container.expanded{height:auto}
+  `;
+  willUpdate(changed: Map<string, unknown>) {
+    if (changed.has('expanded')) {
+      this._showContent = this.expanded;
+      setTimeout(() => { const c = this.renderRoot.querySelector('.container') as HTMLElement | null; if (c) c.style.overflow = this.expanded ? 'initial' : 'hidden'; }, 300);
+    }
+  }
+  private async _toggle() {
+    const c = this.renderRoot.querySelector('.container') as HTMLElement;
+    const next = !this.expanded;
+    c.style.overflow = 'hidden';
+    if (next) { this._showContent = true; await this.updateComplete; }
+    c.style.height = `${c.scrollHeight}px`;
+    if (!next) setTimeout(() => { c.style.height = '0px'; }, 0);
+    this.expanded = next;
+    this.dispatchEvent(new CustomEvent('expanded-changed', { detail: { expanded: next }, bubbles: true, composed: true }));
+  }
+  private _end() {
+    const c = this.renderRoot.querySelector('.container') as HTMLElement;
+    c.style.removeProperty('height');
+    c.style.overflow = this.expanded ? 'initial' : 'hidden';
+    this._showContent = this.expanded;
+  }
+  render() {
+    return html`<div class="top" @click=${() => this._toggle()}>
+      <slot name="leading-icon"></slot><div class="hd"><slot name="header"></slot></div>
+      <ha-icon .icon=${this.expanded ? 'mdi:chevron-up' : 'mdi:chevron-down'}></ha-icon></div>
+      <div class="container ${this.expanded ? 'expanded' : ''}" @transitionend=${() => this._end()}>${this._showContent ? html`<slot></slot>` : nothing}</div>`;
+  }
+}
+customElements.define('ha-expansion-panel', StubPanel);
+
 /** Very small ha-form: enough to exercise the editor's value-changed logic. */
 class StubForm extends LitElement {
   static properties = { hass: { attribute: false }, data: { attribute: false }, schema: { attribute: false }, computeLabel: { attribute: false } };
@@ -60,7 +107,7 @@ class StubForm extends LitElement {
   }
   private _field(s: any): TemplateResult {
     if (s.type === 'grid') return html`<div class="grid">${s.schema.map((x: any) => this._field(x))}</div>`;
-    if (s.type === 'expandable') return html`<fieldset><legend>${s.title}</legend>${s.schema.map((x: any) => this._field(x))}</fieldset>`;
+    if (s.type === 'expandable') return html`<ha-expansion-panel outlined>${s.icon ? html`<ha-icon slot="leading-icon" .icon=${s.icon}></ha-icon>` : nothing}<div slot="header">${s.title}</div><div style="display:flex;flex-direction:column;gap:8px;padding-bottom:8px">${s.schema.map((x: any) => this._field(x))}</div></ha-expansion-panel>`;
     const label = this.computeLabel?.(s) ?? s.name;
     const v = this.data?.[s.name];
     const sel = s.selector ?? {};

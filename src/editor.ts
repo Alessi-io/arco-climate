@@ -38,16 +38,15 @@ type FormEvent = CustomEvent<{ value: Record<string, any> }>;
 
 const COLOR_MODES = ['heat', 'cool', 'heat_cool', 'auto', 'dry', 'fan_only'];
 const COMPONENT_KEYS: ComponentColor[] = ['background', 'disc', 'track', 'dot', 'target_dot', 'text', 'button', 'button_text'];
-const NUMBER_KEYS = ['min', 'max', 'arc_angle', 'font_size', 'decimals', 'max_size', 'padding', 'glow_size', 'glow_opacity'];
+const NUMBER_KEYS = ['arc_angle', 'font_size', 'decimals', 'max_size', 'padding', 'glow_size', 'glow_opacity'];
 const SIMPLE_KEYS = [
   ...NUMBER_KEYS,
   'decimals_position',
   'target_modes',
   'glow',
-  'scale_mode',
 ] as const;
 /** Values that mean "default": the key is removed from the YAML instead of being written. */
-const OMIT_WHEN: Record<string, unknown> = { max_size: 0, padding: 0, glow: true, scale_mode: 'global' };
+const OMIT_WHEN: Record<string, unknown> = { max_size: 0, padding: 0, glow: true };
 
 async function loadHaComponents() {
   if (customElements.get('ha-form')) return;
@@ -101,7 +100,7 @@ export class ArcoClimateEditor extends LitElement {
 
   constructor() {
     super();
-    this._open = new Set();
+    this._open = new Set(['s:devices']);
     this._addKey = 0;
   }
 
@@ -183,9 +182,6 @@ export class ArcoClimateEditor extends LitElement {
     return {
       temperature_entity: c.temperature_entity ?? '',
       temperature_attribute: c.temperature_attribute ?? '',
-      min: c.min ?? DEFAULTS.min,
-      max: c.max ?? DEFAULTS.max,
-      scale_mode: c.scale_mode ?? 'global',
       arc_angle: c.arc_angle ?? DEFAULTS.arc_angle,
       font_size: c.font_size ?? DEFAULTS.font_size,
       decimals: String(c.decimals ?? DEFAULTS.decimals),
@@ -206,31 +202,26 @@ export class ArcoClimateEditor extends LitElement {
       {
         type: 'expandable',
         name: '',
-        title: t(h, 'editor.section.scale'),
+        icon: 'mdi:looks',
+        title: t(h, 'editor.section.arc'),
         schema: [
+          { name: 'arc_angle', selector: { number: { min: 180, max: 320, step: 5, mode: 'slider' } } },
           {
-            name: 'scale_mode',
+            name: 'target_modes',
             selector: {
               select: {
+                multiple: true,
                 mode: 'list',
-                options: [opt('global', t(h, 'editor.scale_mode.global')), opt('per_mode', t(h, 'editor.scale_mode.per_mode'))],
+                options: ['heat', 'cool', 'heat_cool', 'auto', 'dry', 'fan_only'].map((m) => opt(m, modeLabel(h, m))),
               },
             },
           },
-          {
-            type: 'grid',
-            name: '',
-            schema: [
-              { name: 'min', selector: { number: { mode: 'box', step: 0.5 } } },
-              { name: 'max', selector: { number: { mode: 'box', step: 0.5 } } },
-            ],
-          },
-          { name: 'arc_angle', selector: { number: { min: 180, max: 320, step: 5, mode: 'slider' } } },
         ],
       },
       {
         type: 'expandable',
         name: '',
+        icon: 'mdi:thermometer',
         title: t(h, 'editor.section.number'),
         schema: [
           ...this._sensorSchema(),
@@ -259,6 +250,7 @@ export class ArcoClimateEditor extends LitElement {
       {
         type: 'expandable',
         name: '',
+        icon: 'mdi:open-in-new',
         title: t(h, 'editor.section.size'),
         schema: [
           { name: 'max_size', selector: { number: { min: 0, max: 1200, step: 10, mode: 'box', unit_of_measurement: 'px' } } },
@@ -268,28 +260,12 @@ export class ArcoClimateEditor extends LitElement {
       {
         type: 'expandable',
         name: '',
+        icon: 'mdi:blur',
         title: t(h, 'editor.section.glow'),
         schema: [
           { name: 'glow', selector: { boolean: {} } },
           { name: 'glow_size', selector: { number: { min: 0, max: 150, step: 1, mode: 'slider' } } },
           { name: 'glow_opacity', selector: { number: { min: 0, max: 100, step: 1, mode: 'slider', unit_of_measurement: '%' } } },
-        ],
-      },
-      {
-        type: 'expandable',
-        name: '',
-        title: t(h, 'editor.section.behavior'),
-        schema: [
-          {
-            name: 'target_modes',
-            selector: {
-              select: {
-                multiple: true,
-                mode: 'list',
-                options: ['heat', 'cool', 'heat_cool', 'auto', 'dry', 'fan_only'].map((m) => opt(m, modeLabel(h, m))),
-              },
-            },
-          },
         ],
       },
     ];
@@ -404,18 +380,30 @@ export class ArcoClimateEditor extends LitElement {
     ></arco-climate-color-field>`;
   }
 
-  /** Collapsible block used for the sections that ha-form cannot express. */
-  private _section(key: string, title: string, body: () => TemplateResult, badge?: string): TemplateResult {
+  /**
+   * Collapsible block for the sections that ha-form cannot express. It uses the same
+   * `ha-expansion-panel` as ha-form's own "expandable" sections, so all of them look alike.
+   * The body is always rendered: the panel measures its content when it opens, so content that
+   * only appears after the click would be measured as 0 px high and spill over the next section.
+   */
+  private _section(key: string, title: string, body: () => TemplateResult, badge?: string, icon?: string): TemplateResult {
     const open = this._open.has(key);
     return html`
-      <div class="sec">
-        <button class="shead" type="button" aria-expanded=${open} @click=${() => this._toggle(key)}>
+      <ha-expansion-panel
+        outlined
+        .expanded=${open}
+        @expanded-changed=${(ev: CustomEvent<{ expanded: boolean }>) => {
+          ev.stopPropagation();
+          if (ev.detail.expanded !== this._open.has(key)) this._toggle(key);
+        }}
+      >
+        ${icon ? html`<ha-icon slot="leading-icon" .icon=${icon}></ha-icon>` : nothing}
+        <div slot="header" class="shead" role="heading" aria-level="3">
           <span class="grow">${title}</span>
           ${badge ? html`<span class="badge">${badge}</span>` : nothing}
-          <ha-icon .icon=${open ? 'mdi:chevron-up' : 'mdi:chevron-down'}></ha-icon>
-        </button>
-        ${open ? html`<div class="sbody">${body()}</div>` : nothing}
-      </div>
+        </div>
+        <div class="sbody">${body()}</div>
+      </ha-expansion-panel>
     `;
   }
 
@@ -659,22 +647,29 @@ export class ArcoClimateEditor extends LitElement {
 
     return html`
       <div class="editor">
-        <div class="title">${t(h, 'editor.entities')}</div>
-        <div class="help">${t(h, 'editor.entities_help')}</div>
+        ${this._section(
+          's:devices',
+          t(h, 'editor.section.devices'),
+          () => html`
+            <div class="help">${t(h, 'editor.entities_help')}</div>
 
-        ${list.length
-          ? list.map((e, i) => this._renderEntity(e, i, list.length))
-          : html`<div class="help empty">${t(h, 'editor.no_entities')}</div>`}
+            ${list.length
+              ? list.map((e, i) => this._renderEntity(e, i, list.length))
+              : html`<div class="help empty">${t(h, 'editor.no_entities')}</div>`}
 
-        ${keyed(
-          this._addKey,
-          html`<ha-form
-            .hass=${h}
-            .data=${{}}
-            .schema=${[{ name: 'entity', selector: { entity: { domain: 'climate', exclude_entities: used } } }]}
-            .computeLabel=${() => t(h, 'editor.add_entity')}
-            @value-changed=${this._addEntity}
-          ></ha-form>`,
+            ${keyed(
+              this._addKey,
+              html`<ha-form
+                .hass=${h}
+                .data=${{}}
+                .schema=${[{ name: 'entity', selector: { entity: { domain: 'climate', exclude_entities: used } } }]}
+                .computeLabel=${() => t(h, 'editor.add_entity')}
+                @value-changed=${this._addEntity}
+              ></ha-form>`,
+            )}
+          `,
+          undefined,
+          'mdi:thermostat',
         )}
 
         <ha-form
@@ -692,12 +687,14 @@ export class ArcoClimateEditor extends LitElement {
           t(h, 'editor.section.buttons'),
           () => this._renderButtonsStyle(),
           hasStyleOverrides(this._config as unknown as Record<string, any>, 'button_', false) ? t(h, 'editor.customized') : undefined,
+          'mdi:button-pointer',
         )}
         ${this._section(
           's:colors',
           t(h, 'editor.section.colors'),
           () => this._renderColors(),
           [...COMPONENT_KEYS, ...COLOR_MODES].some((k) => this._colorEntry(k).overridden) ? t(h, 'editor.customized') : undefined,
+          'mdi:palette',
         )}
       </div>
     `;
@@ -734,7 +731,7 @@ export class ArcoClimateEditor extends LitElement {
     `;
   }
 
-  /* ---------- arc limits per mode (scale_mode: per_mode) ---------- */
+  /* ---------- arc limits per mode ---------- */
 
   private _scaleData(e: EntityConfig, mode: string): Record<string, number> {
     const own = (e.scale as Record<string, { min?: number; max?: number }> | undefined)?.[mode];
@@ -777,8 +774,7 @@ export class ArcoClimateEditor extends LitElement {
     this._emit({ ...cfg, entities });
   }
 
-  private _renderScale(e: EntityConfig, i: number, mode: string): TemplateResult | typeof nothing {
-    if (this._config?.scale_mode !== 'per_mode') return nothing;
+  private _renderScale(e: EntityConfig, i: number, mode: string): TemplateResult {
     const h = this.hass;
     const own = (e.scale as Record<string, unknown> | undefined)?.[mode];
     return html`
@@ -965,7 +961,7 @@ export class ArcoClimateEditor extends LitElement {
     .editor {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 24px; /* same spacing as between ha-form's own expandable sections */
     }
     .title {
       font-size: 1.05em;
@@ -996,24 +992,10 @@ export class ArcoClimateEditor extends LitElement {
       color: var(--secondary-text-color);
     }
 
-    .sec {
-      border: 1px solid var(--divider-color);
-      border-radius: 10px;
-      overflow: hidden;
-    }
     .shead {
-      width: 100%;
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 12px;
-      border: 0;
-      background: transparent;
-      color: var(--primary-text-color);
-      font: inherit;
-      font-weight: 500;
-      text-align: left;
-      cursor: pointer;
     }
     .sbody {
       padding: 4px 12px 12px;
