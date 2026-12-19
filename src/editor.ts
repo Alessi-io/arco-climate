@@ -383,6 +383,8 @@ export class ArcoClimateEditor extends LitElement {
   /**
    * Collapsible block for the sections that ha-form cannot express. It uses the same
    * `ha-expansion-panel` as ha-form's own "expandable" sections, so all of them look alike.
+   * The body is always rendered: the panel measures its content when it opens, so content that
+   * only appears after the click would be measured as 0 px high and spill over the next section.
    */
   private _section(key: string, title: string, body: () => TemplateResult, badge?: string, icon?: string): TemplateResult {
     const open = this._open.has(key);
@@ -400,7 +402,7 @@ export class ArcoClimateEditor extends LitElement {
           <span class="grow">${title}</span>
           ${badge ? html`<span class="badge">${badge}</span>` : nothing}
         </div>
-        ${open ? html`<div class="sbody">${body()}</div>` : nothing}
+        <div class="sbody">${body()}</div>
       </ha-expansion-panel>
     `;
   }

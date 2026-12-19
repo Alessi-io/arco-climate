@@ -345,7 +345,7 @@ var mt=globalThis,ht=mt.ShadowRoot&&(mt.ShadyCSS===void 0||mt.ShadyCSS.nativeSha
           <span class="grow">${i}</span>
           ${s?m`<span class="badge">${s}</span>`:f}
         </div>
-        ${a?m`<div class="sbody">${n()}</div>`:f}
+        <div class="sbody">${n()}</div>
       </ha-expansion-panel>
     `}_renderButtonsStyle(){let t=this.hass,i=this._config;return m`
       <div class="help">${p(t,"editor.style_help")}</div>
