@@ -7,7 +7,7 @@ All settings are configurable inside the visual editor, and you can change every
 🇮🇹 [Leggi in italiano](README.it.md)
 
 ![Heat mode](https://raw.githubusercontent.com/Alessi-io/arco-climate/main/images/heat-mode.png)
-
+### Customize modes and buttons
 ![Arco Climate](https://raw.githubusercontent.com/Alessi-io/arco-climate/main/images/preview.png)
 
 ## Features
