@@ -4,8 +4,8 @@ import type { HomeAssistant } from './types';
 type Dict = Record<string, string>;
 
 const en: Dict = {
-  'card.modes.name': 'Arco Climate Modes',
-  'card.modes.description': 'A bar with one icon button per hvac mode: the current mode is colored, a menu picks the device when several offer the same mode.',
+  'card.modes.name': 'Arco Modes Selector',
+  'card.modes.description': 'A bar with buttons to select hvac mode: a menu picks the device when several offer the same mode.',
   'editor.m.entity': 'Climate entity',
   'editor.m.name': 'Name in the menu',
   'editor.m.icon': 'Icon',
@@ -41,8 +41,8 @@ const en: Dict = {
   'editor.m.color.menu_selected': 'Selected item',
   'editor.m.color.menu_selected_text': 'Selected item text',
 
-  'card.name': 'Arco Climate',
-  'card.description': 'One thermostat gauge for all your climate entities, with per-mode customizable pills.',
+  'card.name': 'Arco Thermostat',
+  'card.description': 'One thermostat card for all your climate entities, with per-mode customizations.',
   'card.empty': 'Add at least one climate entity in the card editor.',
   'card.no_value': '--',
   'card.more_info': 'Show details',
@@ -154,8 +154,8 @@ const en: Dict = {
 };
 
 const it: Dict = {
-  'card.modes.name': 'Arco Climate Modes',
-  'card.modes.description': 'Una barra con un pulsante a icona per ogni modalità hvac: quella attuale è colorata e un menu permette di scegliere il dispositivo quando più dispositivi hanno la stessa modalità.',
+  'card.modes.name': 'Arco Selettore Modalità',
+  'card.modes.description': 'Una barra con selettori per ogni modalità hvac: un menu permette di scegliere il dispositivo quando più entità hanno la stessa modalità.',
   'editor.m.entity': 'Dispositivo climate',
   'editor.m.name': 'Nome nel menu',
   'editor.m.icon': 'Icona',
@@ -191,8 +191,8 @@ const it: Dict = {
   'editor.m.color.menu_selected': 'Elemento selezionato',
   'editor.m.color.menu_selected_text': "Testo dell'elemento selezionato",
 
-  'card.name': 'Arco Climate',
-  'card.description': 'Un unico termostato ad arco per tutti i tuoi dispositivi climate, con pillole personalizzabili per ogni modalità.',
+  'card.name': 'Arco Termostato',
+  'card.description': 'Un unico termostato per tutti i tuoi dispositivi climate, personalizzabile per ogni modalità.',
   'card.empty': "Aggiungi almeno un'entità climate dall'editor della card.",
   'card.no_value': '--',
   'card.more_info': 'Mostra dettagli',
