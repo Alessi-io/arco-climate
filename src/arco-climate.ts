@@ -23,6 +23,7 @@ import {
   type ActiveInfo,
 } from './logic';
 import './editor';
+import './modes-card';
 import type {
   ButtonConfig,
   CardConfig,

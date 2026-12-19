@@ -2,7 +2,7 @@
  * Dev preview: runs the real card + editor outside Home Assistant, with tiny
  * stand-ins for the HA elements (ha-card, ha-icon, ha-form) and a fake `hass`.
  *
- *   npm run harness && open dev/index.html          (add #photo, #editor, #heatcool)
+ *   npm run harness && open dev/index.html          (add #photo, #editor, #modes, #modes-ref, #modes-3, #modes-7, #modes-editor)
  *
  * Playwright drives it through `window.__h`.
  */
@@ -14,6 +14,9 @@ import * as mdi from '@mdi/js';
 import '../src/arco-climate';
 import type { ArcoClimate } from '../src/arco-climate';
 import type { ArcoClimateEditor } from '../src/editor';
+import type { ArcoClimateModes } from '../src/modes-card';
+import type { ArcoClimateModesEditor } from '../src/modes-editor';
+import type { ModesCardConfig } from '../src/modes-logic';
 import type { CardConfig, HassEntity, HomeAssistant } from '../src/types';
 
 /* ------------------------------------------------------------------ */
@@ -165,6 +168,10 @@ let states: Record<string, HassEntity> = {
   'sensor.vetro': mk('sensor.vetro', '30', { friendly_name: 'Vetro' }),
   'light.lampada': mk('light.lampada', 'off', { friendly_name: 'Lampada' }),
   'sensor.batteria': mk('sensor.batteria', '5', { unit_of_measurement: '%', friendly_name: 'Batteria', device_class: 'battery' }),
+  // modes bar (second card)
+  'climate.termosifoni': mk('climate.termosifoni', 'off', { friendly_name: 'Termosifoni', hvac_modes: ['off', 'heat'] }),
+  'climate.condizionatore': mk('climate.condizionatore', 'off', { friendly_name: 'Condizionatore', hvac_modes: ['off', 'cool', 'heat', 'dry', 'fan_only'] }),
+  'climate.stufa': mk('climate.stufa', 'off', { friendly_name: 'Stufa', hvac_modes: ['off', 'heat'] }),
   // gallery (README screenshots)
   'climate.g_heat': mk('climate.g_heat', 'heat', { friendly_name: 'Heat', current_temperature: 18.2, temperature: 20.5, hvac_modes: ['off', 'heat'], hvac_action: 'heating', min_temp: 16, max_temp: 22 }),
   'climate.g_cool': mk('climate.g_cool', 'cool', { friendly_name: 'Cool', current_temperature: 25.3, temperature: 23, hvac_modes: ['off', 'cool'], hvac_action: 'cooling', min_temp: 22, max_temp: 28 }),
@@ -183,6 +190,9 @@ function makeHass(): HomeAssistant {
     config: { unit_system: { temperature: '°C' } },
     async callService(domain, service, data = {}) {
       calls.push({ domain, service, data });
+      if (domain === 'climate' && service === 'set_hvac_mode') {
+        setTimeout(() => setState(data.entity_id as string, data.hvac_mode as string), 100);
+      }
       if (domain === 'climate' && service === 'set_temperature') {
         const id = data.entity_id as string;
         const { entity_id: _e, ...rest } = data;
@@ -197,6 +207,8 @@ function pushHass() {
   hass = makeHass();
   card.hass = hass;
   editor.hass = hass;
+  modes.hass = hass;
+  modesEditor.hass = hass;
 }
 function setState(id: string, state?: string, attrs?: Record<string, unknown>) {
   const old = states[id] ?? mk(id, 'unknown');
@@ -228,6 +240,22 @@ const baseConfig: CardConfig = {
 
 const params = location.hash.slice(1);
 const card = document.createElement('arco-climate') as ArcoClimate;
+const modes = document.createElement('arco-climate-modes') as ArcoClimateModes;
+const modesEditor = document.createElement('arco-climate-modes-editor') as ArcoClimateModesEditor;
+const modesBase: ModesCardConfig = {
+  type: 'custom:arco-climate-modes',
+  entities: ['climate.termosifoni', 'climate.condizionatore', 'climate.stufa'],
+};
+let modesConfig: ModesCardConfig = structuredClone(modesBase);
+modes.setConfig(modesConfig);
+modesEditor.setConfig(modesConfig);
+modes.hass = hass;
+modesEditor.hass = hass;
+modesEditor.addEventListener('config-changed', (e) => {
+  modesConfig = (e as CustomEvent).detail.config;
+  modes.setConfig(modesConfig);
+  modesEditor.setConfig(modesConfig);
+});
 const editor = document.createElement('arco-climate-editor') as ArcoClimateEditor;
 let lastConfig: CardConfig = structuredClone(baseConfig);
 
@@ -247,7 +275,32 @@ card.addEventListener('hass-more-info', (e) => moreInfo.push((e as CustomEvent).
 const app = document.getElementById('app')!;
 document.body.dataset.scenario = params;
 
-if (params === 'photo') {
+if (params.startsWith('modes')) {
+  // #modes-ref (reference canvas) · #modes-3 / #modes-7 (other button counts) · #modes-editor · #modes (plain, 500 px)
+  const kind = params.slice('modes-'.length);
+  const dark = '--primary-text-color:#e5e4f0;--secondary-text-color:#9b9b9b;--divider-color:#333;--primary-color:#03a9f4;font-family:Roboto,sans-serif';
+  if (kind === '3') modesConfig = { ...modesBase, modes: ['off', 'cool', 'heat'] };
+  if (kind === '7') modesConfig = { ...modesBase, modes: ['off', 'cool', 'heat', 'heat_cool', 'auto', 'dry', 'fan_only'] };
+  modes.setConfig(modesConfig);
+  modesEditor.setConfig(modesConfig);
+  if (kind === 'ref') {
+    // reference canvas 559 × 293, bar 500 px wide at (33, 53)
+    document.body.style.cssText = `margin:0;background:#0d0e12;${dark};width:559px;height:293px;position:relative;overflow:hidden`;
+    modes.style.cssText = 'position:absolute;left:33px;top:53px;width:500px';
+    app.append(modes);
+  } else if (kind === 'editor') {
+    document.body.style.cssText = `margin:0;padding:16px;background:#111217;--card-background-color:#1c1c1c;${dark}`;
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:grid;grid-template-columns:420px 460px;gap:24px;align-items:start';
+    modes.style.cssText = 'display:block;width:420px';
+    wrap.append(modes, modesEditor);
+    app.append(wrap);
+  } else {
+    document.body.style.cssText = `margin:0;padding:24px;background:#0d0e12;${dark};width:560px;min-height:340px`;
+    modes.style.cssText = 'display:block;width:500px';
+    app.append(modes);
+  }
+} else if (params === 'photo') {
   // Same canvas as the reference screenshot (926×878 @2x), disc Ø394 at (40,33).
   document.body.style.cssText = 'margin:0;background:#111217;--primary-text-color:#fff;--card-background-color:#111217;width:463px;height:439px;position:relative;overflow:hidden';
   setState('climate.salotto', 'dry', { current_temperature: 17.2 });
@@ -332,6 +385,10 @@ if (params === 'photo') {
 (window as any).__h = {
   card,
   editor,
+  modes,
+  modesEditor,
+  get modesConfig() { return modesConfig; },
+  setModesConfig(cfg: ModesCardConfig) { modesConfig = cfg; modes.setConfig(cfg); modesEditor.setConfig(cfg); },
   calls,
   moreInfo,
   setState,
