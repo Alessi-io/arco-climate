@@ -4,6 +4,8 @@
 The card display your entities one at the time based on a priority order set by you.
 All settings are configurable inside the visual editor, and you can change every colors, sizes and corners.
 
+This repository contains **two cards**: the thermostat (`custom:arco-climate`) and a bar of mode buttons that goes well under it ([`custom:arco-climate-modes`](#arco-climate-modes-the-modes-bar)).
+
 🇮🇹 [Leggi in italiano](README.it.md)
 
 ![Heat mode](https://raw.githubusercontent.com/Alessi-io/arco-climate/main/images/heat-mode.png)
@@ -28,6 +30,7 @@ All settings are configurable inside the visual editor, and you can change every
 - **Resizable**: The card fills whatever space the dashboard gives it (masonry, sections view with custom rows, panel…): the circle is always as large as fits and centered. Optional `max_size` and `padding`.
 - Tap the temperature to open the *more-info* dialog of the active device.
 - **Languages**: The visual editor is available in English and Italian.
+- **Second card, [Arco Climate Modes](#arco-climate-modes-the-modes-bar)**: a bar of icon buttons, one per HVAC mode, with a device menu when several devices share a mode.
 
 ## Installation
 
@@ -161,6 +164,59 @@ Colors are resolved in this order: the card configuration → these CSS variable
 
 - In a **sections** view the card is square by default (6 columns, automatic height). Set the rows in the *Layout* tab of the card to make it fit a different cell: the circle stays as large as fits and centered.
 - The glow is drawn outside the circle, so it can be cut by containers that clip their content (for example a panel view). Increase `padding` to leave room for it.
+
+## Arco Climate Modes (the modes bar)
+
+![Arco Climate Modes](https://raw.githubusercontent.com/Alessi-io/arco-climate/main/images/modes-bar.png)
+
+A rounded bar with **one icon button per HVAC mode**, always centered in the card. Add it from the card picker (*Arco Climate Modes*) and set everything in the visual editor.
+
+How it behaves:
+
+- A button is **colored only when a device is really in that mode** (with the mode's color). Tapping never colors a button: the color follows the state Home Assistant reports.
+- **One device offers the mode** → the button controls it directly. **Several devices offer it** (for example `heat`) → tapping opens a **menu** with those devices, in the order of your list. Each item can have its own icon; the device that is in that mode is highlighted, and if none is, none is highlighted. There is no "Off" entry in the menus: turn a device off with the *off* button.
+- **Only one device can be on at a time.** While a device is on, the others cannot be switched on: their menu items and buttons are dimmed. Turning a device off is always possible. A device is "on" when its state is not `off`, `unavailable` or `unknown`.
+- A mode that no device offers gets a dimmed button.
+- **Tap and hold are customizable** for the buttons and for the menu items. Defaults: tap = set the mode (or open the menu), hold = nothing. A custom action always works, even on a dimmed button or item.
+- Buttons contain only icons.
+- **Size:** the defaults are those of the reference design: buttons 90 × 36 px, bar 52 px high. With **5 buttons** the bar spans the whole width of the card; with **fewer** the buttons keep their size and the bar gets shorter; with **more** the bar stays at full width and the buttons get narrower. `button_width` fixes the width.
+
+```yaml
+type: custom:arco-climate-modes
+entities:                       # menus list the devices in this order
+  - entity: climate.radiators
+    name: Radiators             # optional, default: friendly name
+    icon: mdi:radiator          # optional, shown before the name
+  - entity: climate.air_conditioner
+    icon: mdi:air-conditioner
+    hold_action: { action: more-info }
+  - climate.stove               # a plain entity id works too
+modes: [off, cool, heat, dry, fan_only]     # buttons, left to right
+buttons:
+  heat:
+    icon: mdi:fire
+    hold_action: { action: navigate, navigation_path: /lovelace/heating }
+colors:
+  bar: "#24252E"
+  heat: "#E86243"
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `entities` | – | Climate devices, in the order of the menus. Each item is an entity id or `entity` + optional `name`, `icon`, `tap_action`, `hold_action` (these actions are those of the **menu item**; default tap = set the mode of the button that opened the menu). |
+| `modes` | `off, cool, heat, dry, fan_only` | Buttons, left to right. Any of `off`, `cool`, `heat`, `heat_cool`, `auto`, `dry`, `fan_only`. |
+| `buttons.<mode>` | – | `icon` (default: `mdi:power`, `snowflake`, `heat-wave`, `sun-snowflake-variant`, `thermostat-auto`, `water-percent`, `fan`), `tap_action`, `hold_action` of that button. A custom `tap_action` replaces "set the mode / open the menu". |
+| `button_width` | automatic | Button width in px. Empty = automatic as described above. |
+| `button_height` | `36` | px. |
+| `button_gap` | `8` | Space between buttons, px. |
+| `bar_padding` | `8` | Space between the bar edge and the buttons, px. The bar adapts to the buttons. |
+| `icon_size` | `24` | px. |
+| `menu_font_size` | `14` | px. |
+| `colors` | built-in | `#RRGGBB` or `#RRGGBBAA`. **Bar:** `background` (card, default transparent), `bar` (`#24252E`), `icon`, `icon_active` (`#E5E4F0`). **Menu:** `menu` (`#121318`), `menu_text`, `menu_icon` (`#E5E4F0`), `menu_selected` (`#EDCFFF`), `menu_selected_text` (`#5A446B`). **Active button, per mode:** `off` (`#121318`), `cool`, `heat`, `heat_cool`, `auto`, `dry`, `fan_only` (same colors as the thermostat card). |
+
+The menu is drawn above everything else, so dashboard containers never clip it; it opens under its button, or above it when there is no room. Tap outside, press `Esc` or scroll to close it.
+
+Note: the *off* button follows the same rule as the others: if more than one device can be turned off, it opens a menu to choose which.
 
 ## Development
 

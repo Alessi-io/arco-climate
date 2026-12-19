@@ -23,6 +23,7 @@ import {
   type ActiveInfo,
 } from './logic';
 import './editor';
+import './modes-card';
 import type {
   ButtonConfig,
   CardConfig,
@@ -369,7 +370,7 @@ w.customCards = w.customCards || [];
 if (!w.customCards.some((c) => c.type === 'arco-climate')) {
   w.customCards.push({
     type: 'arco-climate',
-    name: 'Climate',
+    name: 'Arco Thermostat',
     description: t(undefined, 'card.description'),
     preview: true,
   });
