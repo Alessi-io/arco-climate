@@ -11,6 +11,8 @@ import { modeLabel, t } from './localize';
 import {
   buttonModels,
   defaultButtonWidth,
+  deviceInfos,
+  offTargets,
   placeMenu,
   resolveModesConfig,
   watchedEntities,
@@ -86,7 +88,7 @@ export class ArcoClimateModes extends LitElement {
 
   /* ---------- actions ---------- */
 
-  private _setMode(entityId: string, mode: string) {
+  private _setMode(entityId: string | string[], mode: string) {
     void this.hass?.callService('climate', 'set_hvac_mode', { entity_id: entityId, hvac_mode: mode });
   }
 
@@ -97,7 +99,12 @@ export class ArcoClimateModes extends LitElement {
       handleAction(this, this.hass!, custom, model.items[0]?.device.id);
       return;
     }
-    if (model.kind === 'menu') {
+    if (model.kind === 'all') {
+      // `off` never opens a menu: it switches off every device that is on
+      this._closeMenu();
+      const targets = offTargets(deviceInfos(this._config!, this.hass!));
+      if (targets.length) this._setMode(targets, 'off');
+    } else if (model.kind === 'menu') {
       if (this._menuMode === model.mode) this._closeMenu();
       else this._openMenu(model.mode, anchor);
     } else if (model.kind === 'direct' && !model.disabled) {

@@ -69,8 +69,9 @@ Una barra arrotondata con **un pulsante a icona per ogni modalità HVAC**, sempr
 Come funziona:
 
 - Un pulsante è **colorato solo se un dispositivo è davvero in quella modalità** (col colore della modalità). Il tocco non colora mai un pulsante: il colore segue lo stato riportato da Home Assistant.
-- **Un solo dispositivo ha la modalità** → il pulsante lo controlla direttamente. **Più dispositivi ce l'hanno** (per esempio `heat`) → il tocco apre un **menu** con quei dispositivi, nello stesso ordine della lista. Ogni voce può avere la sua icona; il dispositivo che è in quella modalità è evidenziato, e se nessuno lo è, nessuno è evidenziato. Nei menu non c'è la voce "Off": per spegnere un dispositivo si usa il pulsante *off*.
+- **Un solo dispositivo ha la modalità** → il pulsante lo controlla direttamente. **Più dispositivi ce l'hanno** (per esempio `heat`) → il tocco apre un **menu** con quei dispositivi, nello stesso ordine della lista. Ogni voce può avere la sua icona; il dispositivo che è in quella modalità è evidenziato, e se nessuno lo è, nessuno è evidenziato. Nei menu non c'è la voce "Off".
 - **Un solo dispositivo alla volta può essere acceso.** Finché un dispositivo è acceso, gli altri non possono essere accesi: le loro voci nei menu e i pulsanti sono attenuati. Spegnere è sempre possibile. Un dispositivo è "acceso" quando il suo stato non è `off`, `unavailable` o `unknown`.
+- Il **pulsante off non apre mai un menu**: un tocco spegne **tutti** i dispositivi accesi, con una sola chiamata di servizio. È colorato quando tutti i dispositivi disponibili sono spenti.
 - Una modalità che nessun dispositivo offre ha il pulsante attenuato.
 - **Tocco e tocco prolungato sono personalizzabili** per i pulsanti e per le voci dei menu. Predefiniti: tocco = imposta la modalità (o apre il menu), tocco prolungato = nessuna azione. Un'azione personalizzata funziona sempre, anche su un pulsante o una voce attenuati.
 - I pulsanti contengono solo icone.
@@ -85,8 +86,6 @@ Opzioni (esempio YAML e tabella completa nel [README inglese](README.md#arco-cli
 - `colors`: `#RRGGBB` o `#RRGGBBAA`. Barra: `background`, `bar`, `icon`, `icon_active`. Menu: `menu`, `menu_text`, `menu_icon`, `menu_selected`, `menu_selected_text`. Pulsante attivo per modalità: `off`, `cool`, `heat`, `heat_cool`, `auto`, `dry`, `fan_only`.
 
 Il menu è disegnato sopra a tutto, quindi i contenitori della dashboard non lo tagliano; si apre sotto al suo pulsante, o sopra se non c'è spazio. Si chiude toccando fuori, con `Esc` o scorrendo.
-
-Nota: il pulsante *off* segue la stessa regola degli altri: se più di un dispositivo può essere spento, apre un menu per scegliere quale.
 
 ## Licenza
 

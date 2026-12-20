@@ -191,7 +191,8 @@ function makeHass(): HomeAssistant {
     async callService(domain, service, data = {}) {
       calls.push({ domain, service, data });
       if (domain === 'climate' && service === 'set_hvac_mode') {
-        setTimeout(() => setState(data.entity_id as string, data.hvac_mode as string), 100);
+        const ids = ([] as string[]).concat(data.entity_id as string | string[]);
+        setTimeout(() => ids.forEach((id) => setState(id, data.hvac_mode as string)), 100);
       }
       if (domain === 'climate' && service === 'set_temperature') {
         const id = data.entity_id as string;

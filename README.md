@@ -174,8 +174,9 @@ A rounded bar with **one icon button per HVAC mode**, always centered in the car
 How it behaves:
 
 - A button is **colored only when a device is really in that mode** (with the mode's color). Tapping never colors a button: the color follows the state Home Assistant reports.
-- **One device offers the mode** → the button controls it directly. **Several devices offer it** (for example `heat`) → tapping opens a **menu** with those devices, in the order of your list. Each item can have its own icon; the device that is in that mode is highlighted, and if none is, none is highlighted. There is no "Off" entry in the menus: turn a device off with the *off* button.
+- **One device offers the mode** → the button controls it directly. **Several devices offer it** (for example `heat`) → tapping opens a **menu** with those devices, in the order of your list. Each item can have its own icon; the device that is in that mode is highlighted, and if none is, none is highlighted. There is no "Off" entry in the menus.
 - **Only one device can be on at a time.** While a device is on, the others cannot be switched on: their menu items and buttons are dimmed. Turning a device off is always possible. A device is "on" when its state is not `off`, `unavailable` or `unknown`.
+- The **off button never opens a menu**: one tap switches **all** the devices that are on off, with a single service call. It is colored when every available device is off.
 - A mode that no device offers gets a dimmed button.
 - **Tap and hold are customizable** for the buttons and for the menu items. Defaults: tap = set the mode (or open the menu), hold = nothing. A custom action always works, even on a dimmed button or item.
 - Buttons contain only icons.
@@ -215,8 +216,6 @@ colors:
 | `colors` | built-in | `#RRGGBB` or `#RRGGBBAA`. **Bar:** `background` (card, default transparent), `bar` (`#24252E`), `icon`, `icon_active` (`#E5E4F0`). **Menu:** `menu` (`#121318`), `menu_text`, `menu_icon` (`#E5E4F0`), `menu_selected` (`#EDCFFF`), `menu_selected_text` (`#5A446B`). **Active button, per mode:** `off` (`#121318`), `cool`, `heat`, `heat_cool`, `auto`, `dry`, `fan_only` (same colors as the thermostat card). |
 
 The menu is drawn above everything else, so dashboard containers never clip it; it opens under its button, or above it when there is no room. Tap outside, press `Esc` or scroll to close it.
-
-Note: the *off* button follows the same rule as the others: if more than one device can be turned off, it opens a menu to choose which.
 
 ## Development
 

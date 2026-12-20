@@ -259,8 +259,11 @@ export interface ButtonModel {
   active: boolean;
   /** Devices that offer this mode, in list order. */
   items: MenuItem[];
-  /** none: nobody offers the mode · direct: one device, controlled directly · menu: several, pick one. */
-  kind: 'none' | 'direct' | 'menu';
+  /**
+   * none: nobody offers the mode · direct: one device, controlled directly · menu: several, pick one ·
+   * all: the `off` button, which switches every device off (it never opens a menu).
+   */
+  kind: 'none' | 'direct' | 'menu' | 'all';
   /** Nothing the default action could do right now. */
   disabled: boolean;
 }
@@ -270,11 +273,17 @@ export function isBlocked(devices: DeviceInfo[], device: DeviceInfo, mode: strin
   return mode !== 'off' && devices.some((o) => o.on && o.id !== device.id);
 }
 
+/** Devices the `off` button has to switch off: the ones that are on and can be set to `off`. */
+export function offTargets(devices: DeviceInfo[]): string[] {
+  return devices.filter((d) => d.on && d.modes.includes('off')).map((d) => d.id);
+}
+
 export function buttonModel(cfg: ResolvedModesConfig, devices: DeviceInfo[], mode: string): ButtonModel {
   const items: MenuItem[] = devices
     .filter((d) => d.modes.includes(mode))
     .map((d) => ({ device: d, selected: d.state === mode, disabled: isBlocked(devices, d, mode) }));
-  const kind = items.length === 0 ? 'none' : items.length === 1 ? 'direct' : 'menu';
+  const kind: ButtonModel['kind'] =
+    items.length === 0 ? 'none' : mode === 'off' ? 'all' : items.length === 1 ? 'direct' : 'menu';
 
   let active: boolean;
   if (mode === 'off') {
