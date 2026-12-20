@@ -45,6 +45,11 @@ export const editorStyles = css`
       color: var(--secondary-text-color);
     }
 
+    .inactive {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
     .shead {
       display: flex;
       align-items: center;

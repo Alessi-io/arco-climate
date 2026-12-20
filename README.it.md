@@ -82,8 +82,9 @@ Opzioni (esempio YAML e tabella completa nel [README inglese](README.md#arco-cli
 - `entities`: dispositivi nell'ordine dei menu; ogni elemento è un id oppure `entity` con `name`, `icon`, `tap_action`, `hold_action` facoltativi (sono le azioni della **voce del menu**; tocco predefinito = imposta la modalità del pulsante che ha aperto il menu).
 - `modes`: pulsanti da sinistra a destra (predefinito `off, cool, heat, dry, fan_only`; disponibili anche `heat_cool` e `auto`).
 - `buttons.<modalità>`: `icon`, `tap_action`, `hold_action` del pulsante. Un `tap_action` personalizzato sostituisce "imposta la modalità / apri il menu".
+- `border` (`false`): disegna un bordo sottile attorno alla barra, come quello delle card della dashboard; `border_width` (1 px) ne imposta lo spessore. Il bordo occupa spazio dentro la barra: con 5 pulsanti la barra riempie comunque la card (i pulsanti diventano un po' più stretti).
 - `button_width` (vuoto = automatica), `button_height` (36), `button_gap` (8), `bar_padding` (8), `icon_size` (24), `menu_font_size` (14): tutto in px.
-- `colors`: `#RRGGBB` o `#RRGGBBAA`. Barra: `background`, `bar`, `icon`, `icon_active`. Menu: `menu`, `menu_text`, `menu_icon`, `menu_selected`, `menu_selected_text`. Pulsante attivo per modalità: `off`, `cool`, `heat`, `heat_cool`, `auto`, `dry`, `fan_only`.
+- `colors`: `#RRGGBB` o `#RRGGBBAA`. Barra: `background`, `bar`, `icon`, `icon_active`, `border`. Menu: `menu`, `menu_text`, `menu_icon`, `menu_selected`, `menu_selected_text`. Pulsante attivo per modalità: `off`, `cool`, `heat`, `heat_cool`, `auto`, `dry`, `fan_only`.
 
 Il menu è disegnato sopra a tutto, quindi i contenitori della dashboard non lo tagliano; si apre sotto al suo pulsante, o sopra se non c'è spazio. Si chiude toccando fuori, con `Esc` o scorrendo.
 

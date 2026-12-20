@@ -40,6 +40,10 @@ const en: Dict = {
   'editor.m.color.menu_icon': 'Menu icons',
   'editor.m.color.menu_selected': 'Selected item',
   'editor.m.color.menu_selected_text': 'Selected item text',
+  'editor.m.border_title': 'Border',
+  'editor.m.border': 'Show a border around the bar',
+  'editor.m.border_width': 'Border thickness',
+  'editor.m.color.border': 'Border color',
 
   'card.name': 'Arco Thermostat',
   'card.description': 'One thermostat card for all your climate entities, with per-mode customizations.',
@@ -190,6 +194,10 @@ const it: Dict = {
   'editor.m.color.menu_icon': 'Icone del menu',
   'editor.m.color.menu_selected': 'Elemento selezionato',
   'editor.m.color.menu_selected_text': "Testo dell'elemento selezionato",
+  'editor.m.border_title': 'Bordo',
+  'editor.m.border': 'Mostra un bordo attorno alla barra',
+  'editor.m.border_width': 'Spessore del bordo',
+  'editor.m.color.border': 'Colore del bordo',
 
   'card.name': 'Arco Termostato',
   'card.description': 'Un unico termostato per tutti i tuoi dispositivi climate, personalizzabile per ogni modalità.',

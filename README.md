@@ -211,9 +211,11 @@ colors:
 | `button_height` | `36` | px. |
 | `button_gap` | `8` | Space between buttons, px. |
 | `bar_padding` | `8` | Space between the bar edge and the buttons, px. The bar adapts to the buttons. |
+| `border` | `false` | Draws a thin border around the bar, like the one of the dashboard cards. It takes room inside the bar: with 5 buttons the bar still spans the whole card (the buttons get a little narrower). |
+| `border_width` | `1` | Border thickness in px (used when `border` is on). |
 | `icon_size` | `24` | px. |
 | `menu_font_size` | `14` | px. |
-| `colors` | built-in | `#RRGGBB` or `#RRGGBBAA`. **Bar:** `background` (card, default transparent), `bar` (`#24252E`), `icon`, `icon_active` (`#E5E4F0`). **Menu:** `menu` (`#121318`), `menu_text`, `menu_icon` (`#E5E4F0`), `menu_selected` (`#EDCFFF`), `menu_selected_text` (`#5A446B`). **Active button, per mode:** `off` (`#121318`), `cool`, `heat`, `heat_cool`, `auto`, `dry`, `fan_only` (same colors as the thermostat card). |
+| `colors` | built-in | `#RRGGBB` or `#RRGGBBAA`. **Bar:** `background` (card, default transparent), `bar` (`#24252E`), `icon`, `icon_active` (`#E5E4F0`). **Border:** `border` (`#242529`). **Menu:** `menu` (`#121318`), `menu_text`, `menu_icon` (`#E5E4F0`), `menu_selected` (`#EDCFFF`), `menu_selected_text` (`#5A446B`). **Active button, per mode:** `off` (`#121318`), `cool`, `heat`, `heat_cool`, `auto`, `dry`, `fan_only` (same colors as the thermostat card). |
 
 The menu is drawn above everything else, so dashboard containers never clip it; it opens under its button, or above it when there is no room. Tap outside, press `Esc` or scroll to close it.
 
