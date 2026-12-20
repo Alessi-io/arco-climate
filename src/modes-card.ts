@@ -11,6 +11,8 @@ import { modeLabel, t } from './localize';
 import {
   buttonModels,
   defaultButtonWidth,
+  deviceInfos,
+  offTargets,
   placeMenu,
   resolveModesConfig,
   watchedEntities,
@@ -86,7 +88,7 @@ export class ArcoClimateModes extends LitElement {
 
   /* ---------- actions ---------- */
 
-  private _setMode(entityId: string, mode: string) {
+  private _setMode(entityId: string | string[], mode: string) {
     void this.hass?.callService('climate', 'set_hvac_mode', { entity_id: entityId, hvac_mode: mode });
   }
 
@@ -97,7 +99,12 @@ export class ArcoClimateModes extends LitElement {
       handleAction(this, this.hass!, custom, model.items[0]?.device.id);
       return;
     }
-    if (model.kind === 'menu') {
+    if (model.kind === 'all') {
+      // `off` never opens a menu: it switches off every device that is on
+      this._closeMenu();
+      const targets = offTargets(deviceInfos(this._config!, this.hass!));
+      if (targets.length) this._setMode(targets, 'off');
+    } else if (model.kind === 'menu') {
       if (this._menuMode === model.mode) this._closeMenu();
       else this._openMenu(model.mode, anchor);
     } else if (model.kind === 'direct' && !model.disabled) {
@@ -401,16 +408,24 @@ export class ArcoClimateModes extends LitElement {
       align-items: center;
       gap: 12px;
       flex: none;
-      font-weight: 500;
       background: transparent;
       color: inherit;
       font: inherit;
+      font-weight: 500;
       text-align: left;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
     }
     .item ha-icon {
       flex: none;
+      /* HA's ha-icon has no display rule: left inline, its ha-svg-icon is aligned on the text baseline
+         (vertical-align: middle), which pushes the glyph down more and more as the text gets bigger.
+         A flex box makes it sit exactly in the middle of the row. */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
       color: var(--acm-menu-icon);
       --mdc-icon-size: 20px;
     }

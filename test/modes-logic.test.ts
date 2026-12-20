@@ -12,6 +12,7 @@ import {
   deviceInfos,
   isBlocked,
   normalizeDevices,
+  offTargets,
   placeMenu,
   resolveModesConfig,
   watchedEntities,
@@ -171,7 +172,7 @@ test('devices: name, state, availability and modes', () => {
 test('button: none / direct / menu depending on how many devices have the mode', () => {
   const c = cfgOf({}, ['climate.salotto', 'climate.camera', 'climate.bagno']);
   const models = Object.fromEntries(buttonModels(c, hassOf(SALOTTO, CAMERA, BAGNO)).map((m) => [m.mode, m]));
-  assert.equal(models.off.kind, 'menu'); // literal rule: all three have "off"
+  assert.equal(models.off.kind, 'all'); // never a menu: it switches everything off
   assert.equal(models.cool.kind, 'direct'); // only the air conditioner
   assert.equal(models.heat.kind, 'menu'); // all three
   assert.equal(models.dry.kind, 'direct');
@@ -268,4 +269,33 @@ test('button icons: default per mode, overridable', () => {
   assert.equal(models.off.icon, 'mdi:power');
   assert.equal(models.fan_only.icon, 'mdi:fan');
   assert.equal(models.dry.icon, 'mdi:water-percent');
+});
+
+test('off button: switches off every device that is on, never opens a menu', () => {
+  const c = cfgOf({}, ['climate.salotto', 'climate.camera', 'climate.bagno']);
+  const heating = ent('climate.camera', 'heat', CAMERA.attributes);
+  const devices = deviceInfos(c, hassOf(SALOTTO, heating, BAGNO));
+  assert.deepEqual(offTargets(devices), ['climate.salotto', 'climate.camera']);
+  const off = buttonModel(c, devices, 'off');
+  assert.equal(off.kind, 'all');
+  assert.equal(off.disabled, false);
+});
+
+test('off button: ignores devices that are off, unavailable or cannot be set to off', () => {
+  const c = cfgOf({}, ['climate.salotto', 'climate.camera', 'climate.bagno', 'climate.nooff']);
+  const noOff = ent('climate.nooff', 'heat', { hvac_modes: ['heat'] });
+  const gone = ent('climate.bagno', 'unavailable', BAGNO.attributes);
+  const devices = deviceInfos(c, hassOf(ent('climate.salotto', 'off', SALOTTO.attributes), CAMERA, gone, noOff));
+  assert.deepEqual(offTargets(devices), []);
+  // with nothing to switch off the button is still the (active) off button, just a no-op
+  const off = buttonModel(c, devices, 'off');
+  assert.equal(off.kind, 'all');
+  assert.equal(off.disabled, false);
+});
+
+test('off button: a single device is switched off too, and no device means no button action', () => {
+  assert.equal(buttonModel(cfgOf({}, ['climate.camera']), deviceInfos(cfgOf({}, ['climate.camera']), hassOf(CAMERA)), 'off').kind, 'all');
+  const none = cfgOf({ modes: ['off'] }, ['climate.nooff']);
+  const only = deviceInfos(none, hassOf(ent('climate.nooff', 'heat', { hvac_modes: ['heat'] })));
+  assert.equal(buttonModel(none, only, 'off').kind, 'none');
 });
