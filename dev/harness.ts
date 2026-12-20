@@ -29,15 +29,27 @@ class StubCard extends LitElement {
 }
 customElements.define('ha-card', StubCard);
 
+/** Like HA's `ha-svg-icon`: the same :host rules (inline-flex, vertical-align: middle, size from --mdc-icon-size). */
+class StubSvgIcon extends LitElement {
+  static properties = { path: {} };
+  declare path?: string;
+  static styles = css`
+    :host{display:inline-flex;align-items:center;justify-content:center;position:relative;vertical-align:middle;fill:currentcolor;width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px)}
+    svg{width:100%;height:100%;pointer-events:none;display:block}`;
+  render() { return html`<svg viewBox="0 0 24 24" focusable="false"><g><path d=${this.path ?? ''}></path></g></svg>`; }
+}
+customElements.define('ha-svg-icon', StubSvgIcon);
+
+/** Like HA's `ha-icon`: the host has NO display / size rule (so it is a plain inline element) and wraps an `ha-svg-icon`. */
 class StubIcon extends LitElement {
   static properties = { icon: {} };
   declare icon?: string;
-  static styles = css`:host{display:inline-flex;width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px)} svg{width:100%;height:100%;fill:currentColor}`;
+  static styles = css`:host{fill:currentcolor}`;
   render() {
     const name = (this.icon ?? '').replace(/^mdi:/, '');
     const key = 'mdi' + name.replace(/(^|-)(\w)/g, (_m, _d, c: string) => c.toUpperCase());
     const path = (mdi as Record<string, string>)[key];
-    return path ? html`<svg viewBox="0 0 24 24"><path d=${path}></path></svg>` : nothing;
+    return path ? html`<ha-svg-icon .path=${path}></ha-svg-icon>` : nothing;
   }
 }
 customElements.define('ha-icon', StubIcon);

@@ -408,16 +408,24 @@ export class ArcoClimateModes extends LitElement {
       align-items: center;
       gap: 12px;
       flex: none;
-      font-weight: 500;
       background: transparent;
       color: inherit;
       font: inherit;
+      font-weight: 500;
       text-align: left;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
     }
     .item ha-icon {
       flex: none;
+      /* HA's ha-icon has no display rule: left inline, its ha-svg-icon is aligned on the text baseline
+         (vertical-align: middle), which pushes the glyph down more and more as the text gets bigger.
+         A flex box makes it sit exactly in the middle of the row. */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
       color: var(--acm-menu-icon);
       --mdc-icon-size: 20px;
     }
