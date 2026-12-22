@@ -10,6 +10,7 @@ import { consumeHeld, handleAction, pressEnd, pressStart } from './actions';
 import { modeLabel, t } from './localize';
 import {
   buttonModels,
+  barEdge,
   defaultButtonWidth,
   deviceInfos,
   offTargets,
@@ -207,7 +208,7 @@ export class ArcoClimateModes extends LitElement {
   protected render(): TemplateResult {
     const cfg = this._config!;
     const models = buttonModels(cfg, this.hass);
-    const w = defaultButtonWidth(models.length, cfg.bar_padding, cfg.button_gap);
+    const w = defaultButtonWidth(models.length, barEdge(cfg), cfg.button_gap);
     const c = cfg.colors;
 
     const vars = {
@@ -224,6 +225,8 @@ export class ArcoClimateModes extends LitElement {
       '--acm-h': `${cfg.button_height}px`,
       '--acm-gap': `${cfg.button_gap}px`,
       '--acm-pad': `${cfg.bar_padding}px`,
+      '--acm-border': c.border,
+      '--acm-border-w': `${cfg.border ? cfg.border_width : 0}px`,
       '--acm-icon-size': `${cfg.icon_size}px`,
       '--acm-menu-fs': `${cfg.menu_font_size}px`,
     };
@@ -340,6 +343,7 @@ export class ArcoClimateModes extends LitElement {
       align-items: center;
       gap: var(--acm-gap);
       padding: var(--acm-pad);
+      border: var(--acm-border-w) solid var(--acm-border);
       border-radius: 999px;
       background: var(--acm-bar);
     }

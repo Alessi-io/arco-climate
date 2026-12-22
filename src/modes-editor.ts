@@ -367,6 +367,46 @@ export class ArcoClimateModesEditor extends EditorBase {
     ></arco-climate-color-field>`;
   }
 
+  private _borderToggled(ev: FormEvent) {
+    ev.stopPropagation();
+    const cfg = { ...this._config! } as Record<string, any>;
+    if (ev.detail.value.border) cfg.border = true;
+    else delete cfg.border;
+    this._emit(cfg as EditorConfig);
+  }
+
+  private _borderWidthChanged(ev: FormEvent) {
+    ev.stopPropagation();
+    const cfg = { ...this._config! } as Record<string, any>;
+    const raw = ev.detail.value.border_width;
+    const n = typeof raw === 'number' ? raw : Number(raw);
+    if (raw === undefined || raw === null || raw === '' || !Number.isFinite(n) || n <= 0 || n === MODES_SIZES.border_width) delete cfg.border_width;
+    else cfg.border_width = n;
+    this._emit(cfg as EditorConfig);
+  }
+
+  /** Border switch, thickness and color: the first thing of the colors section. */
+  private _renderBorder(): TemplateResult {
+    const h = this.hass;
+    const c = this._config;
+    return html`
+      <div class="subtitle">${t(h, 'editor.m.border_title')}</div>
+      ${this._form({ border: !!c?.border }, [{ name: 'border', selector: { boolean: {} } }], (ev) => this._borderToggled(ev))}
+      <div class=${c?.border ? '' : 'inactive'}>
+        ${this._form(
+          { border_width: c?.border_width ?? MODES_SIZES.border_width },
+          [{ name: 'border_width', selector: { number: { min: 1, max: 20, step: 1, mode: 'box', unit_of_measurement: 'px' } } }],
+          (ev) => this._borderWidthChanged(ev),
+        )}
+        ${this._colorField('border', t(h, 'editor.m.color.border'))}
+      </div>
+    `;
+  }
+
+  private _borderCustom(): boolean {
+    return !!this._config?.border || this._config?.border_width !== undefined;
+  }
+
   private _anyColor(): boolean {
     return Object.keys(MODES_COLORS).some((k) => this._colorEntry(k).overridden);
   }
@@ -375,6 +415,7 @@ export class ArcoClimateModesEditor extends EditorBase {
     const h = this.hass;
     return html`
       <div class="help">${t(h, 'editor.colors_help')}</div>
+      ${this._renderBorder()}
       <div class="subtitle">${t(h, 'editor.m.colors_bar')}</div>
       ${GENERAL_COLORS.map((k) => this._colorField(k, t(h, `editor.m.color.${k}`)))}
       <div class="subtitle">${t(h, 'editor.m.colors_menu')}</div>
@@ -435,7 +476,7 @@ export class ArcoClimateModesEditor extends EditorBase {
         )}
         ${this._section('s:modes', t(h, 'editor.m.section.modes'), () => this._renderModes(), modesCustom ? t(h, 'editor.customized') : undefined, 'mdi:gesture-tap-button')}
         ${this._section('s:sizes', t(h, 'editor.m.section.sizes'), () => this._renderSizes(), sizesCustom ? t(h, 'editor.customized') : undefined, 'mdi:open-in-new')}
-        ${this._section('s:colors', t(h, 'editor.section.colors'), () => this._renderColors(), this._anyColor() ? t(h, 'editor.customized') : undefined, 'mdi:palette')}
+        ${this._section('s:colors', t(h, 'editor.section.colors'), () => this._renderColors(), this._anyColor() || this._borderCustom() ? t(h, 'editor.customized') : undefined, 'mdi:palette')}
       </div>
     `;
   }

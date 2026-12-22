@@ -56,9 +56,10 @@ Punti chiave:
 - `temperature_entity` (+ `temperature_attribute`): sensore fisso per numero grande e pallino bianco.
 - `glow`, `glow_size`, `glow_opacity`: alone colorato dietro al cerchio (acceso/spento, sfocatura in px, opacità 0–100).
 - `button_width`, `button_height`, `button_font_size`, `button_icon_size`, `button_gap`, `button_radius` (in %, 100 = tondo; un numero per tutti gli angoli oppure `top_left`, `top_right`, `bottom_right`, `bottom_left`): stile di tutte le pillole. Default: angoli esterni 100 %, angoli a contatto tra due pillole 35 %, testo 17, icona 24 (29 per − / +). La larghezza è un **minimo**: le pillole con icona e valore si allargano se serve. Ogni pillola accetta anche `width`, `height`, `font_size`, `icon_size`, `radius`, `background`, `color`.
-- `colors`: `#RRGGBB` o `#RRGGBBAA` per i componenti (`background`, `disc`, `track`, `dot`, `target_dot`, `text`, `button`, `button_text`) e per le modalità (`heat`, `cool`, `heat_cool`, `auto`, `dry`, `fan_only`). Togli una chiave per tornare al valore predefinito.
+- `colors`: `#RRGGBB` o `#RRGGBBAA` per i componenti (`background`, `disc`, `track`, `dot`, `target_dot`, `text`, `button`, `button_text`, `border`) e per le modalità (`heat`, `cool`, `heat_cool`, `auto`, `dry`, `fan_only`). Togli una chiave per tornare al valore predefinito.
 - `entities[].scale.<modalità>.min` / `.max`: limiti dell'arco diversi per ogni modalità di ogni dispositivo, impostabili anche dall'editor (se manca un valore si usa `min` / `max` della card).
 - `max_size` (px, 0 = riempi lo spazio) e `padding` (% di spazio vuoto attorno al cerchio, utile perché il glow non venga tagliato).
+- `border` (`false`): disegna un bordo sottile attorno al cerchio, come quello delle card della dashboard (lo stesso della barra delle modalità); `border_width` (1 px) ne imposta lo spessore, il colore è `colors.border` (`#242529`). Il bordo è disegnato sul bordo esterno del cerchio, sopra il disco: le dimensioni del cerchio non cambiano.
 
 ## Arco Climate Modes (la barra delle modalità)
 
@@ -82,8 +83,9 @@ Opzioni (esempio YAML e tabella completa nel [README inglese](README.md#arco-cli
 - `entities`: dispositivi nell'ordine dei menu; ogni elemento è un id oppure `entity` con `name`, `icon`, `tap_action`, `hold_action` facoltativi (sono le azioni della **voce del menu**; tocco predefinito = imposta la modalità del pulsante che ha aperto il menu).
 - `modes`: pulsanti da sinistra a destra (predefinito `off, cool, heat, dry, fan_only`; disponibili anche `heat_cool` e `auto`).
 - `buttons.<modalità>`: `icon`, `tap_action`, `hold_action` del pulsante. Un `tap_action` personalizzato sostituisce "imposta la modalità / apri il menu".
+- `border` (`false`): disegna un bordo sottile attorno alla barra, come quello delle card della dashboard; `border_width` (1 px) ne imposta lo spessore. Il bordo occupa spazio dentro la barra: con 5 pulsanti la barra riempie comunque la card (i pulsanti diventano un po' più stretti).
 - `button_width` (vuoto = automatica), `button_height` (36), `button_gap` (8), `bar_padding` (8), `icon_size` (24), `menu_font_size` (14): tutto in px.
-- `colors`: `#RRGGBB` o `#RRGGBBAA`. Barra: `background`, `bar`, `icon`, `icon_active`. Menu: `menu`, `menu_text`, `menu_icon`, `menu_selected`, `menu_selected_text`. Pulsante attivo per modalità: `off`, `cool`, `heat`, `heat_cool`, `auto`, `dry`, `fan_only`.
+- `colors`: `#RRGGBB` o `#RRGGBBAA`. Barra: `background`, `bar`, `icon`, `icon_active`, `border`. Menu: `menu`, `menu_text`, `menu_icon`, `menu_selected`, `menu_selected_text`. Pulsante attivo per modalità: `off`, `cool`, `heat`, `heat_cool`, `auto`, `dry`, `fan_only`.
 
 Il menu è disegnato sopra a tutto, quindi i contenitori della dashboard non lo tagliano; si apre sotto al suo pulsante, o sopra se non c'è spazio. Si chiude toccando fuori, con `Esc` o scorrendo.
 

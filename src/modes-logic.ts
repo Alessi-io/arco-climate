@@ -33,6 +33,8 @@ export const MODES_SIZES = {
   bar_padding: 8,
   icon_size: 24,
   menu_font_size: 14,
+  /** Optional border around the bar (off by default). */
+  border_width: 1,
 } as const;
 
 /** Number of buttons the default width is designed for (the reference has 5). */
@@ -48,6 +50,7 @@ export const MODES_COLOR_KEYS = [
   'menu_icon',
   'menu_selected',
   'menu_selected_text',
+  'border',
 ] as const;
 
 /** Colors measured on the reference; the active color of each mode follows the thermostat card. */
@@ -61,6 +64,8 @@ export const MODES_COLORS: Record<string, string> = {
   menu_icon: '#E5E4F0',
   menu_selected: '#EDCFFF',
   menu_selected_text: '#5A446B',
+  /** The thin border of the dashboard cards, as in the reference screenshot. */
+  border: '#242529',
   ...DEFAULT_COLORS,
   off: '#121318',
 };
@@ -99,6 +104,10 @@ export interface ModesCardConfig {
   bar_padding?: number;
   icon_size?: number;
   menu_font_size?: number;
+  /** Draws a border around the bar. Default: false. */
+  border?: boolean;
+  /** px, default 1. */
+  border_width?: number;
   colors?: Record<string, string>;
 }
 
@@ -113,6 +122,8 @@ export interface ResolvedModesConfig {
   bar_padding: number;
   icon_size: number;
   menu_font_size: number;
+  border: boolean;
+  border_width: number;
   /** Every color, resolved to a CSS color. */
   colors: Record<string, string>;
 }
@@ -164,6 +175,8 @@ export function resolveModesConfig(raw: ModesCardConfig | undefined | null): Res
     bar_padding: positive(raw.bar_padding) ?? MODES_SIZES.bar_padding,
     icon_size: positive(raw.icon_size) ?? MODES_SIZES.icon_size,
     menu_font_size: positive(raw.menu_font_size) ?? MODES_SIZES.menu_font_size,
+    border: raw.border === true,
+    border_width: positive(raw.border_width) ?? MODES_SIZES.border_width,
     colors,
   };
 }
@@ -171,6 +184,11 @@ export function resolveModesConfig(raw: ModesCardConfig | undefined | null): Res
 /* ------------------------------------------------------------------ */
 /* layout                                                              */
 /* ------------------------------------------------------------------ */
+
+/** Space between the outer edge of the bar and the buttons: the padding plus the border, when there is one. */
+export function barEdge(cfg: Pick<ResolvedModesConfig, 'bar_padding' | 'border' | 'border_width'>): number {
+  return cfg.bar_padding + (cfg.border ? cfg.border_width : 0);
+}
 
 /**
  * Default width of one button as `(100cqw − subtract) / divide`.

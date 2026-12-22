@@ -224,6 +224,7 @@ export class ArcoClimate extends LitElement {
       if (v) cardVars[`--cac-${THEME_VAR[key]}`] = v;
     }
     if (cfg.max_size > 0) cardVars['--cac-max'] = `${cfg.max_size}px`;
+    if (cfg.border) cardVars['--cac-border-w'] = `${cfg.border_width}px`;
 
     const glow = glowVisible(cfg, active)
       ? html`<div

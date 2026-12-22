@@ -6,6 +6,7 @@ import {
   MODES_COLORS,
   MODES_SIZES,
   buttonModel,
+  barEdge,
   buttonModels,
   defaultButtonWidth,
   defaultButtonWidthPx,
@@ -298,4 +299,37 @@ test('off button: a single device is switched off too, and no device means no bu
   const none = cfgOf({ modes: ['off'] }, ['climate.nooff']);
   const only = deviceInfos(none, hassOf(ent('climate.nooff', 'heat', { hvac_modes: ['heat'] })));
   assert.equal(buttonModel(none, only, 'off').kind, 'none');
+});
+
+/* ---------------- border ---------------- */
+
+test('border: off by default, 1 px and the photo color when switched on', () => {
+  const off = cfgOf();
+  assert.equal(off.border, false);
+  assert.equal(off.border_width, 1);
+  assert.equal(off.colors.border, '#242529');
+  const on = cfgOf({ border: true, border_width: 3, colors: { border: '#FF8800' } });
+  assert.equal(on.border, true);
+  assert.equal(on.border_width, 3);
+  assert.equal(on.colors.border.toLowerCase(), '#ff8800');
+});
+
+test('border: only a real `true` switches it on; bad widths fall back to 1', () => {
+  assert.equal(cfgOf({ border: 'true' }).border, false);
+  assert.equal(cfgOf({ border: 1 }).border, false);
+  assert.equal(cfgOf({ border: true, border_width: 0 }).border_width, 1);
+  assert.equal(cfgOf({ border: true, border_width: 'x' }).border_width, 1);
+  assert.equal(cfgOf({ border: true, border_width: '2' }).border_width, 2);
+});
+
+test('border: it takes room inside the bar, so the 5-button bar still fills the card', () => {
+  assert.equal(barEdge(cfgOf()), 8);
+  assert.equal(barEdge(cfgOf({ border: true })), 9);
+  assert.equal(barEdge(cfgOf({ border: true, border_width: 3 })), 11);
+  assert.equal(barEdge(cfgOf({ border_width: 3 })), 8); // width alone does nothing while the border is off
+  for (const width of [320, 500]) {
+    const c = cfgOf({ border: true, border_width: 2 });
+    const w = defaultButtonWidthPx(width, 5, barEdge(c), c.button_gap);
+    assert.equal(5 * w + 4 * c.button_gap + 2 * barEdge(c), width);
+  }
 });

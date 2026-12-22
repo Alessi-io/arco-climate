@@ -67,6 +67,8 @@ glow_size: 56                # blur, px for a 300 px wide card
 glow_opacity: 80             # 0–100
 max_size: 0                  # px, 0 = fill the available space
 padding: 0                   # % of the card kept empty around the circle (room for the glow)
+border: false                # thin border around the circle
+border_width: 1              # px
 button_width: 64             # px for a 300 px wide card (minimum width)
 button_height: 48
 button_font_size: 17
@@ -135,11 +137,13 @@ entities:                    # order = priority
 | `glow_opacity` | `80` | Glow opacity, 0–100. |
 | `max_size` | `0` | Maximum diameter in px (`0` = as large as the space allows). |
 | `padding` | `0` | Empty space around the circle, % of the card (0–40). Useful so the glow is not cut by the dashboard. |
+| `border` | `false` | Draws a thin border around the circle, like the one of the dashboard cards (same as the modes bar). It is drawn on the outer edge of the circle, over the disc, so the size of the circle does not change. |
+| `border_width` | `1` | Border thickness in px (used when `border` is on). |
 | `button_width`, `button_height` | `64`, `48` | Pill size (px for a 300 px wide card). The width is a **minimum**: pills with an icon and a value grow when they need more room. |
 | `button_font_size`, `button_icon_size` | `17`, `24` | Text and icon size inside the pills. The − / + pills use a `29` icon unless `button_icon_size` is set. |
 | `button_gap` | `6` | Space between pills. |
 | `button_radius` | `100` / `35` | Corner radius in % (100 = fully round = half of the shorter side). By default the outer corners are `100` and the corners where two neighbouring pills touch are `35`; a lone pill is fully round. A number applies to all corners, or give `top_left`, `top_right`, `bottom_right`, `bottom_left` separately; whatever you set wins over the default. |
-| `colors` | built-in | Colors as `#RRGGBB` or `#RRGGBBAA` (the last two digits are the opacity). **Components:** `background` (card, default transparent), `disc`, `track`, `dot`, `target_dot`, `text`, `button`, `button_text`. **Modes** (arc band + glow): `heat`, `cool`, `heat_cool`, `auto`, `dry`, `fan_only`. Remove a key to get its default back (the editor has restore buttons). |
+| `colors` | built-in | Colors as `#RRGGBB` or `#RRGGBBAA` (the last two digits are the opacity). **Components:** `background` (card, default transparent), `disc`, `track`, `dot`, `target_dot`, `text`, `button`, `button_text`, `border` (`#242529`, used when `border` is on). **Modes** (arc band + glow): `heat`, `cool`, `heat_cool`, `auto`, `dry`, `fan_only`. Remove a key to get its default back (the editor has restore buttons). |
 
 A device counts as "on" when its mode is not `off` and, if it reports `hvac_action`, it is really working (not `idle`). The card shows the first "on" entity of the list (if none is, the first one whose mode is not `off`), and the glow is shown only while that entity is "on".
 
@@ -158,7 +162,7 @@ Both types also accept the style overrides `width`, `height`, `font_size`, `icon
 
 Colors are resolved in this order: the card configuration → these CSS variables (theme or card-mod) → the built-in defaults.
 
-`--arco-climate-bg`, `-disc`, `-track`, `-dot`, `-target-dot`, `-text`, `-pill`, `-pill-text`
+`--arco-climate-bg`, `-disc`, `-track`, `-dot`, `-target-dot`, `-text`, `-pill`, `-pill-text`, `-border`
 
 ### Layout tips
 
@@ -211,9 +215,11 @@ colors:
 | `button_height` | `36` | px. |
 | `button_gap` | `8` | Space between buttons, px. |
 | `bar_padding` | `8` | Space between the bar edge and the buttons, px. The bar adapts to the buttons. |
+| `border` | `false` | Draws a thin border around the bar, like the one of the dashboard cards. It takes room inside the bar: with 5 buttons the bar still spans the whole card (the buttons get a little narrower). |
+| `border_width` | `1` | Border thickness in px (used when `border` is on). |
 | `icon_size` | `24` | px. |
 | `menu_font_size` | `14` | px. |
-| `colors` | built-in | `#RRGGBB` or `#RRGGBBAA`. **Bar:** `background` (card, default transparent), `bar` (`#24252E`), `icon`, `icon_active` (`#E5E4F0`). **Menu:** `menu` (`#121318`), `menu_text`, `menu_icon` (`#E5E4F0`), `menu_selected` (`#EDCFFF`), `menu_selected_text` (`#5A446B`). **Active button, per mode:** `off` (`#121318`), `cool`, `heat`, `heat_cool`, `auto`, `dry`, `fan_only` (same colors as the thermostat card). |
+| `colors` | built-in | `#RRGGBB` or `#RRGGBBAA`. **Bar:** `background` (card, default transparent), `bar` (`#24252E`), `icon`, `icon_active` (`#E5E4F0`). **Border:** `border` (`#242529`). **Menu:** `menu` (`#121318`), `menu_text`, `menu_icon` (`#E5E4F0`), `menu_selected` (`#EDCFFF`), `menu_selected_text` (`#5A446B`). **Active button, per mode:** `off` (`#121318`), `cool`, `heat`, `heat_cool`, `auto`, `dry`, `fan_only` (same colors as the thermostat card). |
 
 The menu is drawn above everything else, so dashboard containers never clip it; it opens under its button, or above it when there is no room. Tap outside, press `Esc` or scroll to close it.
 

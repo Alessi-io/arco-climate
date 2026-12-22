@@ -71,6 +71,19 @@ export const cardStyles = css`
     user-select: none;
   }
 
+  /* ---------- optional border: a ring on the outer edge of the circle ----------
+     It is drawn over the edge of the disc, so it does not change the size of the circle.
+     The thickness (--cac-border-w) is 0px unless border is true. */
+  .wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: var(--cac-border-w, 0px) solid ${c('border')};
+    pointer-events: none;
+  }
+
   /* ---------- glow (static, same color as the current mode) ---------- */
   .glow {
     position: absolute;
