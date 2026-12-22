@@ -29,7 +29,8 @@ export const cardStyles = css`
     box-sizing: border-box;
     background: ${c('background')};
     box-shadow: none;
-    border: none;
+    /* optional border: the thickness (--cac-border-w) is 0px unless border: true */
+    border: var(--cac-border-w, 0px) solid ${c('border')};
     overflow: visible;
     --ha-card-background: transparent;
     --ha-card-box-shadow: none;

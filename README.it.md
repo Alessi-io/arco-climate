@@ -56,9 +56,10 @@ Punti chiave:
 - `temperature_entity` (+ `temperature_attribute`): sensore fisso per numero grande e pallino bianco.
 - `glow`, `glow_size`, `glow_opacity`: alone colorato dietro al cerchio (acceso/spento, sfocatura in px, opacità 0–100).
 - `button_width`, `button_height`, `button_font_size`, `button_icon_size`, `button_gap`, `button_radius` (in %, 100 = tondo; un numero per tutti gli angoli oppure `top_left`, `top_right`, `bottom_right`, `bottom_left`): stile di tutte le pillole. Default: angoli esterni 100 %, angoli a contatto tra due pillole 35 %, testo 17, icona 24 (29 per − / +). La larghezza è un **minimo**: le pillole con icona e valore si allargano se serve. Ogni pillola accetta anche `width`, `height`, `font_size`, `icon_size`, `radius`, `background`, `color`.
-- `colors`: `#RRGGBB` o `#RRGGBBAA` per i componenti (`background`, `disc`, `track`, `dot`, `target_dot`, `text`, `button`, `button_text`) e per le modalità (`heat`, `cool`, `heat_cool`, `auto`, `dry`, `fan_only`). Togli una chiave per tornare al valore predefinito.
+- `colors`: `#RRGGBB` o `#RRGGBBAA` per i componenti (`background`, `disc`, `track`, `dot`, `target_dot`, `text`, `button`, `button_text`, `border`) e per le modalità (`heat`, `cool`, `heat_cool`, `auto`, `dry`, `fan_only`). Togli una chiave per tornare al valore predefinito.
 - `entities[].scale.<modalità>.min` / `.max`: limiti dell'arco diversi per ogni modalità di ogni dispositivo, impostabili anche dall'editor (se manca un valore si usa `min` / `max` della card).
 - `max_size` (px, 0 = riempi lo spazio) e `padding` (% di spazio vuoto attorno al cerchio, utile perché il glow non venga tagliato).
+- `border` (`false`): disegna un bordo sottile attorno alla card, come quello delle card della dashboard (lo stesso della barra delle modalità); `border_width` (1 px) ne imposta lo spessore, il colore è `colors.border` (`#242529`). Il bordo occupa spazio dentro la card: il cerchio diventa un po' più piccolo (di due volte lo spessore).
 
 ## Arco Climate Modes (la barra delle modalità)
 

@@ -26,6 +26,7 @@ export const COMPONENT_COLORS: readonly ComponentColor[] = [
   'text',
   'button',
   'button_text',
+  'border',
 ];
 
 /** Reference photo: #0a0a0d circle, #252529 arc, #34343a pills, white text and dots. */
@@ -38,6 +39,8 @@ export const DEFAULT_UI_COLORS: Record<ComponentColor, string> = {
   text: '#ffffff',
   button: '#34343a',
   button_text: '#ffffff',
+  /** The thin border of the dashboard cards (same as the modes bar). Only drawn with `border: true`. */
+  border: '#242529',
 };
 
 /** Name of the theme CSS variable (`--arco-climate-<name>`) of each component color. */
@@ -50,6 +53,7 @@ export const THEME_VAR: Record<ComponentColor, string> = {
   text: 'text',
   button: 'pill',
   button_text: 'pill-text',
+  border: 'border',
 };
 
 const RADIUS_KEYS = ['top_left', 'top_right', 'bottom_right', 'bottom_left'] as const;
@@ -71,6 +75,9 @@ const STEP_ICON_SIZE = 29;
 const ADJACENT_RADIUS = 35;
 
 export const DEFAULT_GLOW = { enabled: true, size: 56, opacity: 80 } as const;
+
+/** Optional border around the card (off by default), thickness in px. */
+export const DEFAULT_BORDER_WIDTH = 1;
 
 /** Reference width the px values refer to. */
 const REF_SIZE = 300;

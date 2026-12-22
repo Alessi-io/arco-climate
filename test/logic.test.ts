@@ -16,6 +16,7 @@ import {
   roundToStep,
   splitNumber,
 } from '../src/logic';
+import { DEFAULT_UI_COLORS, THEME_VAR } from '../src/appearance';
 import type { HassEntity, HomeAssistant } from '../src/types';
 
 const ent = (id: string, state: string, attributes: Record<string, unknown> = {}): HassEntity => ({
@@ -60,6 +61,8 @@ test('resolveConfig: new defaults match the reference photos', () => {
   assert.deepEqual(c.glow, { enabled: true, size: 56, opacity: 80 });
   assert.equal(c.max_size, 0);
   assert.equal(c.padding, 0);
+  assert.equal(c.border, false);
+  assert.equal(c.border_width, 1);
   assert.equal(c.button.width, 64);
   assert.equal(c.button.height, 48);
   assert.equal(c.button.font_size, 17);
@@ -289,4 +292,25 @@ test('isActive: no hvac_action → on whenever the mode is not off; the old `act
   assert.equal(isActive(ent('climate.a', 'heat', { hvac_action: 'idle' })), false);
   const cfg = resolveConfig({ type: 'x', entities: ['climate.a'], active_when: 'mode' } as any);
   assert.equal(glowVisible(cfg, pickActive(cfg, hassOf(ent('climate.a', 'heat', { hvac_action: 'idle' })))), false);
+});
+
+test('resolveConfig: the border is off by default and only a literal true enables it', () => {
+  assert.equal(resolveConfig({ type: 'x' }).border, false);
+  assert.equal(resolveConfig({ type: 'x', border: true }).border, true);
+  for (const v of [false, 'true', 1, 'yes', null]) {
+    assert.equal(resolveConfig({ type: 'x', border: v as never }).border, false, String(v));
+  }
+});
+
+test('resolveConfig: border thickness must be positive, the color is a component color', () => {
+  assert.equal(resolveConfig({ type: 'x', border: true, border_width: 3 }).border_width, 3);
+  assert.equal(resolveConfig({ type: 'x', border_width: '2' as never }).border_width, 2);
+  for (const v of [0, -4, 'abc', null]) {
+    assert.equal(resolveConfig({ type: 'x', border_width: v as never }).border_width, 1, String(v));
+  }
+  // not customized -> the CSS default (#242529) is used; customized -> inline variable
+  assert.equal(resolveConfig({ type: 'x', border: true }).ui_colors.border, undefined);
+  assert.equal(resolveConfig({ type: 'x', border: true, colors: { border: '#FFFFFF80' } }).ui_colors.border, '#ffffff80');
+  assert.equal(DEFAULT_UI_COLORS.border, '#242529');
+  assert.equal(THEME_VAR.border, 'border');
 });

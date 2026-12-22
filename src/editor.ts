@@ -8,6 +8,7 @@ import { keyed } from 'lit/directives/keyed.js';
 
 import { fireEvent } from './actions';
 import {
+  DEFAULT_BORDER_WIDTH,
   DEFAULT_GLOW,
   DEFAULT_UI_COLORS,
   applyStyleForm,
@@ -38,6 +39,8 @@ type FormEvent = CustomEvent<{ value: Record<string, any> }>;
 
 const COLOR_MODES = ['heat', 'cool', 'heat_cool', 'auto', 'dry', 'fan_only'];
 const COMPONENT_KEYS: ComponentColor[] = ['background', 'disc', 'track', 'dot', 'target_dot', 'text', 'button', 'button_text'];
+/** Every color the "restore all colors" button resets (the border color has its own block). */
+const ALL_COLOR_KEYS: string[] = [...COMPONENT_KEYS, 'border', ...COLOR_MODES];
 const NUMBER_KEYS = ['arc_angle', 'font_size', 'decimals', 'max_size', 'padding', 'glow_size', 'glow_opacity'];
 const SIMPLE_KEYS = [
   ...NUMBER_KEYS,
@@ -393,11 +396,64 @@ export class ArcoClimateEditor extends EditorBase {
     `;
   }
 
+  private _borderToggled(ev: FormEvent) {
+    ev.stopPropagation();
+    const next = { ...this._config! } as Record<string, any>;
+    if (ev.detail.value.border) next.border = true;
+    else delete next.border;
+    this._emit(next as EditorConfig);
+  }
+
+  private _borderWidthChanged(ev: FormEvent) {
+    ev.stopPropagation();
+    const next = { ...this._config! } as Record<string, any>;
+    const raw = ev.detail.value.border_width;
+    const n = typeof raw === 'number' ? raw : Number(raw);
+    if (raw === undefined || raw === null || raw === '' || !Number.isFinite(n) || n <= 0 || n === DEFAULT_BORDER_WIDTH) delete next.border_width;
+    else next.border_width = n;
+    this._emit(next as EditorConfig);
+  }
+
+  /** The border is set up (switch, thickness or color different from the default). */
+  private _borderCustom(): boolean {
+    return !!this._config?.border || this._config?.border_width !== undefined || this._colorEntry('border').overridden;
+  }
+
+  private _anyColor(): boolean {
+    return ALL_COLOR_KEYS.some((k) => this._colorEntry(k).overridden);
+  }
+
+  /** Border switch, thickness and color: the first thing of the colors section. */
+  private _renderBorder(): TemplateResult {
+    const h = this.hass;
+    const c = this._config;
+    const form = (data: Record<string, unknown>, schema: Schema[], onChange: (ev: FormEvent) => void) => html`<ha-form
+      .hass=${h}
+      .data=${data}
+      .schema=${schema}
+      .computeLabel=${this._computeLabel}
+      @value-changed=${onChange}
+    ></ha-form>`;
+    return html`
+      <div class="subtitle">${t(h, 'editor.border_title')}</div>
+      ${form({ border: !!c?.border }, [{ name: 'border', selector: { boolean: {} } }], (ev) => this._borderToggled(ev))}
+      <div class=${c?.border ? '' : 'inactive'}>
+        ${form(
+          { border_width: c?.border_width ?? DEFAULT_BORDER_WIDTH },
+          [{ name: 'border_width', selector: { number: { min: 1, max: 20, step: 1, mode: 'box', unit_of_measurement: 'px' } } }],
+          (ev) => this._borderWidthChanged(ev),
+        )}
+        ${this._colorField('border', t(h, 'editor.color.border'))}
+      </div>
+    `;
+  }
+
   private _renderColors(): TemplateResult {
     const h = this.hass;
-    const anyCustom = [...COMPONENT_KEYS, ...COLOR_MODES].some((k) => this._colorEntry(k).overridden);
+    const anyCustom = this._anyColor();
     return html`
       <div class="help">${t(h, 'editor.colors_help')}</div>
+      ${this._renderBorder()}
       <div class="subtitle">${t(h, 'editor.colors_components')}</div>
       ${COMPONENT_KEYS.map((k) => this._colorField(k, t(h, `editor.color.${k}`)))}
       <div class="subtitle">${t(h, 'editor.colors_modes')}</div>
@@ -644,7 +700,7 @@ export class ArcoClimateEditor extends EditorBase {
           's:colors',
           t(h, 'editor.section.colors'),
           () => this._renderColors(),
-          [...COMPONENT_KEYS, ...COLOR_MODES].some((k) => this._colorEntry(k).overridden) ? t(h, 'editor.customized') : undefined,
+          this._anyColor() || this._borderCustom() ? t(h, 'editor.customized') : undefined,
           'mdi:palette',
         )}
       </div>

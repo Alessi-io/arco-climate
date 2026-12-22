@@ -15,7 +15,8 @@ export type ComponentColor =
   | 'target_dot'
   | 'text'
   | 'button'
-  | 'button_text';
+  | 'button_text'
+  | 'border';
 
 /* ---------- Home Assistant (minimal surface we rely on) ---------- */
 
@@ -144,6 +145,11 @@ export interface CardConfig {
   /** Empty space around the circle, % of the card size (0–40, default 0). Room for the glow. */
   padding?: number;
 
+  /** Draws a border around the card. Default: false. Color: `colors.border`. */
+  border?: boolean;
+  /** Border thickness in px (default 1). */
+  border_width?: number;
+
   /** Default pill style (px for a 300 px wide card). */
   button_width?: number;
   button_height?: number;
@@ -182,6 +188,8 @@ export interface ResolvedConfig {
   glow: { enabled: boolean; size: number; opacity: number };
   max_size: number;
   padding: number;
+  border: boolean;
+  border_width: number;
   button: ButtonDefaults;
   /** CSS color per mode. */
   colors: Record<string, string>;

@@ -24,7 +24,19 @@ import type { CardConfig, HassEntity, HomeAssistant } from '../src/types';
 /* ------------------------------------------------------------------ */
 
 class StubCard extends LitElement {
-  static styles = css`:host{display:block}`;
+  // the :host rules of HA's ha-card that matter here: the card styles must beat them (border, radius, background)
+  static styles = css`
+    :host {
+      display: flex;
+      flex-direction: column;
+      background: var(--ha-card-background, var(--card-background-color, #fff));
+      border-radius: var(--ha-card-border-radius, 12px);
+      border-width: var(--ha-card-border-width, 1px);
+      border-style: solid;
+      border-color: var(--ha-card-border-color, var(--divider-color, #e0e0e0));
+      box-shadow: var(--ha-card-box-shadow, none);
+    }
+  `;
   render() { return html`<slot></slot>`; }
 }
 customElements.define('ha-card', StubCard);

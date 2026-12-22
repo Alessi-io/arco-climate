@@ -5,6 +5,7 @@
  */
 import {
   COMPONENT_COLORS,
+  DEFAULT_BORDER_WIDTH,
   DEFAULT_GLOW,
   colorToCss,
   resolveButtonDefaults,
@@ -135,6 +136,7 @@ export function resolveConfig(raw: CardConfig | undefined | null): ResolvedConfi
   const glowOpacity = toNumber(raw.glow_opacity);
   const maxSize = toNumber(raw.max_size);
   const pad = toNumber(raw.padding);
+  const borderWidth = toNumber(raw.border_width);
 
   return {
     entities: normalizeEntities(raw.entities),
@@ -154,6 +156,8 @@ export function resolveConfig(raw: CardConfig | undefined | null): ResolvedConfi
     },
     max_size: isFiniteNumber(maxSize) && maxSize > 0 ? maxSize : 0,
     padding: isFiniteNumber(pad) ? clamp(pad, 0, 40) : 0,
+    border: raw.border === true,
+    border_width: isFiniteNumber(borderWidth) && borderWidth > 0 ? borderWidth : DEFAULT_BORDER_WIDTH,
     button: resolveButtonDefaults(raw),
     colors,
     ui_colors,
