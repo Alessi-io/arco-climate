@@ -182,7 +182,7 @@ const it: Dict = {
   'editor.m.buttons_title': 'Aspetto e azioni di ogni pulsante',
   'editor.m.tap_button_help': 'Vuoto = imposta la modalità (apre il menu se più dispositivi la hanno). Il pulsante off spegne tutti i dispositivi.',
   'editor.m.tap_item_help': 'Vuoto = imposta la modalità del pulsante che ha aperto il menu.',
-  'editor.m.button_width_help': 'Vuoto = automatico)',
+  'editor.m.button_width_help': 'Vuoto = automatico',
   'editor.m.sizes_help': 'Dimensioni dei pulsanti.',
   'editor.m.section.modes': 'Modalità HVAC',
   'editor.m.section.sizes': 'Dimensioni',
