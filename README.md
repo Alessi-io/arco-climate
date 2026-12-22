@@ -67,7 +67,7 @@ glow_size: 56                # blur, px for a 300 px wide card
 glow_opacity: 80             # 0–100
 max_size: 0                  # px, 0 = fill the available space
 padding: 0                   # % of the card kept empty around the circle (room for the glow)
-border: false                # thin border around the card
+border: false                # thin border around the circle
 border_width: 1              # px
 button_width: 64             # px for a 300 px wide card (minimum width)
 button_height: 48
@@ -137,7 +137,7 @@ entities:                    # order = priority
 | `glow_opacity` | `80` | Glow opacity, 0–100. |
 | `max_size` | `0` | Maximum diameter in px (`0` = as large as the space allows). |
 | `padding` | `0` | Empty space around the circle, % of the card (0–40). Useful so the glow is not cut by the dashboard. |
-| `border` | `false` | Draws a thin border around the card, like the one of the dashboard cards (same as the modes bar). It takes room inside the card, so the circle gets a little smaller (by twice the thickness). |
+| `border` | `false` | Draws a thin border around the circle, like the one of the dashboard cards (same as the modes bar). It is drawn on the outer edge of the circle, over the disc, so the size of the circle does not change. |
 | `border_width` | `1` | Border thickness in px (used when `border` is on). |
 | `button_width`, `button_height` | `64`, `48` | Pill size (px for a 300 px wide card). The width is a **minimum**: pills with an icon and a value grow when they need more room. |
 | `button_font_size`, `button_icon_size` | `17`, `24` | Text and icon size inside the pills. The − / + pills use a `29` icon unless `button_icon_size` is set. |

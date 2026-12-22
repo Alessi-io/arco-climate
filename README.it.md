@@ -59,7 +59,7 @@ Punti chiave:
 - `colors`: `#RRGGBB` o `#RRGGBBAA` per i componenti (`background`, `disc`, `track`, `dot`, `target_dot`, `text`, `button`, `button_text`, `border`) e per le modalità (`heat`, `cool`, `heat_cool`, `auto`, `dry`, `fan_only`). Togli una chiave per tornare al valore predefinito.
 - `entities[].scale.<modalità>.min` / `.max`: limiti dell'arco diversi per ogni modalità di ogni dispositivo, impostabili anche dall'editor (se manca un valore si usa `min` / `max` della card).
 - `max_size` (px, 0 = riempi lo spazio) e `padding` (% di spazio vuoto attorno al cerchio, utile perché il glow non venga tagliato).
-- `border` (`false`): disegna un bordo sottile attorno alla card, come quello delle card della dashboard (lo stesso della barra delle modalità); `border_width` (1 px) ne imposta lo spessore, il colore è `colors.border` (`#242529`). Il bordo occupa spazio dentro la card: il cerchio diventa un po' più piccolo (di due volte lo spessore).
+- `border` (`false`): disegna un bordo sottile attorno al cerchio, come quello delle card della dashboard (lo stesso della barra delle modalità); `border_width` (1 px) ne imposta lo spessore, il colore è `colors.border` (`#242529`). Il bordo è disegnato sul bordo esterno del cerchio, sopra il disco: le dimensioni del cerchio non cambiano.
 
 ## Arco Climate Modes (la barra delle modalità)
 

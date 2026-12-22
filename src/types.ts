@@ -145,7 +145,7 @@ export interface CardConfig {
   /** Empty space around the circle, % of the card size (0–40, default 0). Room for the glow. */
   padding?: number;
 
-  /** Draws a border around the card. Default: false. Color: `colors.border`. */
+  /** Draws a border around the circle. Default: false. Color: `colors.border`. */
   border?: boolean;
   /** Border thickness in px (default 1). */
   border_width?: number;

@@ -29,8 +29,7 @@ export const cardStyles = css`
     box-sizing: border-box;
     background: ${c('background')};
     box-shadow: none;
-    /* optional border: the thickness (--cac-border-w) is 0px unless border: true */
-    border: var(--cac-border-w, 0px) solid ${c('border')};
+    border: none;
     overflow: visible;
     --ha-card-background: transparent;
     --ha-card-box-shadow: none;
@@ -70,6 +69,19 @@ export const cardStyles = css`
     font-family: var(--primary-font-family, Roboto, 'Helvetica Neue', Arial, sans-serif);
     -webkit-tap-highlight-color: transparent;
     user-select: none;
+  }
+
+  /* ---------- optional border: a ring on the outer edge of the circle ----------
+     It is drawn over the edge of the disc, so it does not change the size of the circle.
+     The thickness (--cac-border-w) is 0px unless border is true. */
+  .wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: var(--cac-border-w, 0px) solid ${c('border')};
+    pointer-events: none;
   }
 
   /* ---------- glow (static, same color as the current mode) ---------- */
